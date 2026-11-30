@@ -47,6 +47,12 @@
             <artifactId>google-cloud-pubsub</artifactId>
         </dependency>
 
+        <!-- Google Cloud Storage: keyless access through Workload Identity (STORAGE_PROVIDER=gcs) -->
+        <dependency>
+            <groupId>com.google.cloud</groupId>
+            <artifactId>google-cloud-storage</artifactId>
+        </dependency>
+
         <!-- Spring AOP (AspectJ için) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

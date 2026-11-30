@@ -4,6 +4,7 @@ import com.beratcan.app.exception.FileStorageException;
 import lombok.extern.slf4j.Slf4j;
 import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Profile;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
@@ -23,6 +24,9 @@ import java.util.Set;
 @Slf4j
 @Service
 @Profile("prod") // Sadece Production ortamında aktif
+// S3-compatible storage with access keys (app.storage.provider=s3, the default).
+// On GCP the keyless GcsStorageService is used instead.
+@ConditionalOnProperty(name = "app.storage.provider", havingValue = "s3", matchIfMissing = true)
 public class CloudStorageService implements StorageService {
 
     private static final Set<String> ALLOWED_CONTENT_TYPES = Set.of(

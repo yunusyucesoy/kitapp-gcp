@@ -32,8 +32,6 @@ DB_PASSWORD="$(tf_out db_password)"
 REDIS_PASSWORD="$(tf_out redis_password)"
 JWT_SECRET="$(tf_out jwt_secret)"
 BUCKET="$(tf_out media_bucket)"
-HMAC_ID="$(tf_out storage_hmac_access_id)"
-HMAC_SECRET="$(tf_out storage_hmac_secret)"
 BACKEND_GSA="$(tf_out backend_gsa_email)"
 EMAIL_TOPIC="$(tf_out email_topic)"
 INGRESS_IP="$(tf_out ingress_ip)"
@@ -57,10 +55,8 @@ EMAIL_TRANSPORT=pubsub
 GCP_PROJECT_ID=${PROJECT_ID}
 EMAIL_TOPIC=${EMAIL_TOPIC}
 APP_EMAIL_FROM=${APP_EMAIL_FROM:-noreply@example.com}
-DO_SPACES_ENDPOINT=storage.googleapis.com
-DO_SPACES_REGION=auto
-DO_SPACES_BUCKET=${BUCKET}
-DO_SPACES_CDN_ENDPOINT=https://storage.googleapis.com/${BUCKET}
+STORAGE_PROVIDER=gcs
+GCS_BUCKET=${BUCKET}
 APP_BASE_URL=${APP_URL}
 APP_FRONTEND_URL=${APP_URL}
 ALLOWED_ORIGINS=${APP_URL}
@@ -70,8 +66,6 @@ cat > "$OVERLAY/secrets.env" <<EOF
 DB_PASSWORD=${DB_PASSWORD}
 REDIS_PASSWORD=${REDIS_PASSWORD}
 JWT_SECRET=${JWT_SECRET}
-DO_SPACES_KEY=${HMAC_ID}
-DO_SPACES_SECRET=${HMAC_SECRET}
 EOF
 
 images=""

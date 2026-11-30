@@ -20,10 +20,13 @@ GIT_SHA="$(git rev-parse --short HEAD 2>/dev/null || echo local)"
 TAG="${IMAGE_TAG:-${GIT_SHA}-$(date +%Y%m%d%H%M%S)}"
 
 echo "==> Building images ${REGISTRY}/*:${TAG}"
+# Dedicated build service account and staging bucket (see terraform/cloudbuild.tf).
 gcloud builds submit . \
   --project "$PROJECT_ID" \
   --region "$REGION" \
   --config cloudbuild.yaml \
+  --service-account "$(tf_out cloudbuild_service_account)" \
+  --gcs-source-staging-dir "$(tf_out build_staging_dir)" \
   --substitutions "_REGISTRY=${REGISTRY},_TAG=${TAG}"
 
 mkdir -p .build

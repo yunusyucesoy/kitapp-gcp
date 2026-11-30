@@ -45,14 +45,14 @@ output "media_bucket" {
   value = google_storage_bucket.media.name
 }
 
-output "storage_hmac_access_id" {
-  value     = google_storage_hmac_key.backend.access_id
-  sensitive = true
+output "build_staging_dir" {
+  description = "Where scripts/build-push.sh uploads the source archive"
+  value       = "gs://${google_storage_bucket.function_source.name}/build-source"
 }
 
-output "storage_hmac_secret" {
-  value     = google_storage_hmac_key.backend.secret
-  sensitive = true
+output "cloudbuild_service_account" {
+  description = "Service account used by scripts/build-push.sh"
+  value       = google_service_account.cloudbuild.id
 }
 
 output "backend_gsa_email" {

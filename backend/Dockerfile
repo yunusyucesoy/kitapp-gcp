@@ -12,10 +12,12 @@ RUN --mount=type=cache,target=/root/.m2 \
     mvn -B -q -pl ${SERVICE} -am package -DskipTests
 
 # ---- Runtime stage ----
-FROM eclipse-temurin:21-jre-alpine
+# glibc-based image (Ubuntu), not Alpine: the Pub/Sub client (gRPC) loads a native
+# SSL library built for glibc, which crashes the JVM on Alpine's musl libc.
+FROM eclipse-temurin:21-jre
 ARG SERVICE
 WORKDIR /app
-RUN addgroup -S spring && adduser -S spring -G spring \
+RUN groupadd --system spring && useradd --system --gid spring --no-create-home spring \
     && mkdir -p /app/uploads && chown spring:spring /app/uploads
 COPY --from=build /app/${SERVICE}/target/${SERVICE}.jar app.jar
 USER spring:spring

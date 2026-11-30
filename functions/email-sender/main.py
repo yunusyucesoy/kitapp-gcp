@@ -21,7 +21,9 @@ from email.message import EmailMessage
 import functions_framework
 from cloudevents.http import CloudEvent
 
-logging.basicConfig(level=logging.INFO)
+# force=True: functions-framework configures the root logger first, which would
+# otherwise make basicConfig a no-op and drop INFO messages.
+logging.basicConfig(level=logging.INFO, force=True)
 log = logging.getLogger("email-sender")
 
 SMTP_HOST = os.environ.get("SMTP_HOST", "")

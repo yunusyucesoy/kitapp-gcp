@@ -99,8 +99,13 @@ resource "google_service_account" "function_trigger" {
 }
 
 resource "google_project_iam_member" "function_trigger_invoker" {
+  for_each = toset([
+    "roles/run.invoker",            # invoke the function
+    "roles/eventarc.eventReceiver", # receive events from the trigger
+  ])
+
   project = var.project_id
-  role    = "roles/run.invoker"
+  role    = each.value
   member  = "serviceAccount:${google_service_account.function_trigger.email}"
 }
 
