@@ -62,7 +62,7 @@ so clients use one host and the API paths are unchanged:
 | `backend/gateway/` | Local Nginx gateway reproducing the Ingress routing |
 | `admin-panel/` | React + TypeScript (Vite) admin panel, Dockerfile, Nginx config |
 | `functions/email-sender/` | Pub/Sub-triggered Cloud Function (Python 3.12) |
-| `terraform/` | Infrastructure as Code: VPC, Cloud NAT, firewall, GKE cluster, database VM, Artifact Registry, Cloud Storage, Pub/Sub, Cloud Function, service accounts |
+| `terraform/` | Infrastructure as Code: VPC, Cloud NAT, firewall, GKE cluster, database VM, Artifact Registry, Cloud Storage, Pub/Sub, Cloud Function, service accounts, optional load-generator VM |
 | `k8s/` | Kubernetes manifests (Kustomize base): Deployments, Services, HPAs, Ingress, BackendConfigs |
 | `cloudbuild.yaml` | Builds all images on Cloud Build |
 | `scripts/build-push.sh` | Builds and pushes the images |
@@ -166,7 +166,18 @@ Seed at least as many students as the maximum number of Locust users.
 
 ### Experiments
 
-`scripts/run-experiment.sh` runs Locust and collects everything needed for the report:
+`scripts/run-experiment.sh` runs Locust and collects everything needed for the report.
+
+The load is generated from a separate VM in the same region (outside the cluster), so that the
+measurements are not distorted by a home internet connection (~150-200 ms round trip to
+us-central1) or by the load generator sharing CPU with the pods under test. The VM reaches the
+application through the public load balancer, like real users. It exists only during experiments:
+
+```bash
+terraform -chdir=terraform apply -var locust_vm_enabled=true   # e2-standard-4, Locust with 3 processes
+# ... experiments below (run-experiment.sh uses the VM automatically; LOCAL_LOCUST=1 to run locally)
+terraform -chdir=terraform apply                                # remove the VM again
+```
 
 ```bash
 # Autoscaling under a step load

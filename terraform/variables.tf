@@ -160,3 +160,19 @@ variable "email_from" {
   type        = string
   default     = ""
 }
+
+# ---------------------------------------------------------------------------
+# Load generator (experiments only)
+# ---------------------------------------------------------------------------
+
+variable "locust_vm_enabled" {
+  description = "Create the Locust load-generator VM (only needed while running experiments)"
+  type        = bool
+  default     = false
+}
+
+variable "locust_machine_type" {
+  description = "Machine type of the load generator (Locust runs one process per vCPU minus one)"
+  type        = string
+  default     = "e2-standard-4"
+}

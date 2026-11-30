@@ -80,3 +80,8 @@ output "region" {
 output "zone" {
   value = var.zone
 }
+
+output "locust_vm_name" {
+  description = "Load-generator VM (empty when locust_vm_enabled = false)"
+  value       = var.locust_vm_enabled ? google_compute_instance.locust[0].name : ""
+}

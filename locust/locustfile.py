@@ -39,7 +39,9 @@ OPTIONS = ["A", "B", "C", "D", "E"]
 # ---------------------------------------------------------------------------
 # Free accounts. A user takes one on start and returns it on stop, so an
 # account is never used by two running users at the same time.
+_all_accounts: list[tuple[str, str]] = []
 _free_accounts: deque = deque()
+_partitioned = False
 _account_lock = threading.Lock()
 
 
@@ -48,16 +50,19 @@ def load_accounts(environment, **_kwargs):
     if not USERS_FILE.exists():
         raise SystemExit(f"{USERS_FILE} not found: run seed.py first")
     with USERS_FILE.open() as fh:
-        all_accounts = [(row["username"], row["password"]) for row in csv.DictReader(fh)]
-
-    runner = environment.runner
-    worker_index = getattr(runner, "worker_index", 0) or 0
-    worker_count = int(os.environ.get("KITAPP_WORKER_COUNT", "1"))
-    _free_accounts.extend(all_accounts[worker_index::worker_count])
+        _all_accounts.extend((row["username"], row["password"]) for row in csv.DictReader(fh))
 
 
-def take_account() -> tuple[str, str]:
+def take_account(environment) -> tuple[str, str]:
+    global _partitioned
     with _account_lock:
+        if not _partitioned:
+            # A worker learns its index only after connecting to the master, so the
+            # accounts are divided when the first user starts, not at init.
+            worker_index = max(getattr(environment.runner, "worker_index", 0), 0)
+            worker_count = int(os.environ.get("KITAPP_WORKER_COUNT", "1"))
+            _free_accounts.extend(_all_accounts[worker_index::worker_count])
+            _partitioned = True
         if not _free_accounts:
             raise StopUser()  # more users than accounts: seed more students
         return _free_accounts.popleft()
@@ -73,7 +78,7 @@ class Student(HttpUser):
     wait_time = between(1, 5)
 
     def on_start(self):
-        self.account = take_account()
+        self.account = take_account(self.environment)
         self.username, self.password = self.account
         self.library: list[dict] = []      # books in the user's library
         self.tests: list[int] = []         # test ids discovered while browsing

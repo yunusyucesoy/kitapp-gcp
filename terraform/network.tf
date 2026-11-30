@@ -62,14 +62,14 @@ resource "google_compute_firewall" "db_from_gke" {
   }
 }
 
-# SSH to the VM only through Identity-Aware Proxy (gcloud compute ssh --tunnel-through-iap).
+# SSH to the VMs only through Identity-Aware Proxy (gcloud compute ssh --tunnel-through-iap).
 resource "google_compute_firewall" "iap_ssh" {
   name      = "kitapp-allow-iap-ssh"
   network   = google_compute_network.main.id
   direction = "INGRESS"
 
   source_ranges = ["35.235.240.0/20"]
-  target_tags   = ["kitapp-db"]
+  target_tags   = ["kitapp-db", "kitapp-loadgen"]
 
   allow {
     protocol = "tcp"
