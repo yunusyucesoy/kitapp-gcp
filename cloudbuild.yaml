@@ -1,0 +1,51 @@
+# Builds the four backend images and the admin-panel image in parallel on
+# Cloud Build (linux/amd64) and pushes them to Artifact Registry.
+# Started by scripts/build-push.sh, which sets _REGISTRY and _TAG.
+substitutions:
+  _REGISTRY: us-central1-docker.pkg.dev/PROJECT_ID/kitapp
+  _TAG: latest
+
+steps:
+  - id: user-service
+    name: gcr.io/cloud-builders/docker
+    env: ["DOCKER_BUILDKIT=1"]
+    args: ["build", "--build-arg", "SERVICE=user-service", "-t", "${_REGISTRY}/user-service:${_TAG}", "backend"]
+    waitFor: ["-"]
+
+  - id: content-service
+    name: gcr.io/cloud-builders/docker
+    env: ["DOCKER_BUILDKIT=1"]
+    args: ["build", "--build-arg", "SERVICE=content-service", "-t", "${_REGISTRY}/content-service:${_TAG}", "backend"]
+    waitFor: ["-"]
+
+  - id: exam-service
+    name: gcr.io/cloud-builders/docker
+    env: ["DOCKER_BUILDKIT=1"]
+    args: ["build", "--build-arg", "SERVICE=exam-service", "-t", "${_REGISTRY}/exam-service:${_TAG}", "backend"]
+    waitFor: ["-"]
+
+  - id: commerce-service
+    name: gcr.io/cloud-builders/docker
+    env: ["DOCKER_BUILDKIT=1"]
+    args: ["build", "--build-arg", "SERVICE=commerce-service", "-t", "${_REGISTRY}/commerce-service:${_TAG}", "backend"]
+    waitFor: ["-"]
+
+  - id: admin-panel
+    name: gcr.io/cloud-builders/docker
+    env: ["DOCKER_BUILDKIT=1"]
+    args: ["build", "-t", "${_REGISTRY}/admin-panel:${_TAG}", "admin-panel"]
+    waitFor: ["-"]
+
+images:
+  - ${_REGISTRY}/user-service:${_TAG}
+  - ${_REGISTRY}/content-service:${_TAG}
+  - ${_REGISTRY}/exam-service:${_TAG}
+  - ${_REGISTRY}/commerce-service:${_TAG}
+  - ${_REGISTRY}/admin-panel:${_TAG}
+
+options:
+  # 8 vCPUs: four Maven builds run in parallel (a few cents per build).
+  machineType: E2_HIGHCPU_8
+  logging: CLOUD_LOGGING_ONLY
+
+timeout: 1800s

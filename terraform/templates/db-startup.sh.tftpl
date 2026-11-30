@@ -1,0 +1,80 @@
+#!/bin/bash
+# Startup script of the kitapp-db VM (rendered by Terraform).
+# Installs PostgreSQL 16, Redis and the Ops Agent on the first boot;
+# later boots only make sure the services are running.
+set -euo pipefail
+
+MARKER=/var/lib/kitapp-db-initialized
+
+if [ -f "$MARKER" ]; then
+  systemctl start postgresql redis-server
+  exit 0
+fi
+
+export DEBIAN_FRONTEND=noninteractive
+CODENAME=$(. /etc/os-release && echo "$VERSION_CODENAME")
+
+# ---- PostgreSQL 16 (official PGDG repository) ----
+apt-get update
+apt-get install -y curl ca-certificates gnupg
+install -d /usr/share/postgresql-common/pgdg
+curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc \
+  https://www.postgresql.org/media/keys/ACCC4CF8.asc
+echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $CODENAME-pgdg main" \
+  > /etc/apt/sources.list.d/pgdg.list
+apt-get update
+apt-get install -y postgresql-16 redis-server
+
+PG_DIR=/etc/postgresql/16/main
+
+# Tuned for an e2-medium (2 vCPU, 4 GB): the VM is shared with Redis.
+cat > "$PG_DIR/conf.d/kitapp.conf" <<'EOF'
+listen_addresses = '*'
+max_connections = ${max_connections}
+shared_buffers = 1GB
+effective_cache_size = 2560MB
+work_mem = 4MB
+maintenance_work_mem = 128MB
+random_page_cost = 1.1
+log_min_duration_statement = 500
+EOF
+
+%{ for cidr in allowed_cidrs ~}
+echo "host ${db_name} ${db_user} ${cidr} scram-sha-256" >> "$PG_DIR/pg_hba.conf"
+%{ endfor ~}
+
+systemctl restart postgresql
+
+sudo -u postgres psql -v ON_ERROR_STOP=1 <<'EOF'
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = '${db_user}') THEN
+    CREATE ROLE ${db_user} LOGIN PASSWORD '${db_password}';
+  ELSE
+    ALTER ROLE ${db_user} PASSWORD '${db_password}';
+  END IF;
+END
+$$;
+EOF
+if ! sudo -u postgres psql -tAc "SELECT 1 FROM pg_database WHERE datname='${db_name}'" | grep -q 1; then
+  sudo -u postgres createdb -O ${db_user} ${db_name}
+fi
+
+# ---- Redis (token blacklist, scheduler locks) ----
+REDIS_CONF=/etc/redis/redis.conf
+sed -i 's/^bind .*/bind 0.0.0.0/' "$REDIS_CONF"
+sed -i 's/^protected-mode .*/protected-mode yes/' "$REDIS_CONF"
+cat >> "$REDIS_CONF" <<'EOF'
+requirepass ${redis_password}
+maxmemory 256mb
+maxmemory-policy noeviction
+EOF
+systemctl enable redis-server
+systemctl restart redis-server
+
+# ---- Ops Agent (VM memory/disk metrics in Cloud Monitoring) ----
+curl -sSfo /tmp/add-ops-agent-repo.sh https://dl.google.com/cloudagents/add-google-cloud-ops-agent-repo.sh
+bash /tmp/add-ops-agent-repo.sh --also-install || echo "Ops Agent installation failed (non-fatal)"
+
+touch "$MARKER"
+echo "kitapp-db initialized"

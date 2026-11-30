@@ -1,0 +1,65 @@
+# Admin panel: React single-page app served by Nginx. Static files only,
+# so a fixed number of replicas is enough (no autoscaling).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: admin-panel
+  namespace: kitapp
+  labels:
+    app.kubernetes.io/name: admin-panel
+    app.kubernetes.io/part-of: kitapp
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: admin-panel
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: admin-panel
+        app.kubernetes.io/part-of: kitapp
+    spec:
+      containers:
+        - name: nginx
+          image: admin-panel
+          ports:
+            - name: http
+              containerPort: 80
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 64Mi
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 20
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: admin-panel
+  namespace: kitapp
+  labels:
+    app.kubernetes.io/name: admin-panel
+    app.kubernetes.io/part-of: kitapp
+  annotations:
+    cloud.google.com/neg: '{"ingress": true}'
+    cloud.google.com/backend-config: '{"default": "admin-panel-config"}'
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: admin-panel
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

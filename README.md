@@ -62,8 +62,139 @@ so clients use one host and the API paths are unchanged:
 | `backend/gateway/` | Local Nginx gateway reproducing the Ingress routing |
 | `admin-panel/` | React + TypeScript (Vite) admin panel, Dockerfile, Nginx config |
 | `functions/email-sender/` | Pub/Sub-triggered Cloud Function (Python 3.12) |
+| `terraform/` | Infrastructure as Code: VPC, Cloud NAT, firewall, GKE cluster, database VM, Artifact Registry, Cloud Storage, Pub/Sub, Cloud Function, service accounts |
+| `k8s/` | Kubernetes manifests (Kustomize base): Deployments, Services, HPAs, Ingress, BackendConfigs |
+| `cloudbuild.yaml` | Builds all images on Cloud Build |
+| `scripts/build-push.sh` | Builds and pushes the images |
+| `scripts/deploy.sh` | Generates the environment overlay from Terraform outputs and deploys to GKE |
+| `scripts/create-admin.sh` | Creates the first SUPER_ADMIN account |
+| `scripts/db-sql.sh` | Runs SQL on the database (local container or the GCP VM over IAP) |
+| `locust/` | Seed script, Locust scenario and step load profile |
 
-Kubernetes manifests, Terraform files and Locust scripts are added in the next stages.
+## Deploying on GCP
+
+Prerequisites: `gcloud`, `terraform` (>= 1.6), `kubectl`, `gke-gcloud-auth-plugin`, a GCP project with billing.
+
+```bash
+# 0. Authenticate
+gcloud auth login
+gcloud auth application-default login
+gcloud config set project <PROJECT_ID>
+
+# 1. Infrastructure (~15 min)
+cd terraform
+cp terraform.tfvars.example terraform.tfvars   # set project_id
+terraform init
+terraform apply
+cd ..
+
+# 2. Build and push the images on Cloud Build (~10 min)
+scripts/build-push.sh
+
+# 3. Deploy to GKE: user-service first (database migrations), then the rest
+scripts/deploy.sh
+# -> http://<ingress_ip>   (terraform -chdir=terraform output ingress_ip)
+```
+
+Useful commands:
+
+```bash
+kubectl -n kitapp get pods,hpa              # pods and autoscalers
+kubectl -n kitapp logs deploy/user-service  # service logs
+gcloud functions logs read email-sender --region us-central1   # email function
+gcloud compute ssh kitapp-db --zone us-central1-a --tunnel-through-iap   # database VM
+```
+
+Saving credit between work sessions:
+
+```bash
+terraform -chdir=terraform destroy   # remove everything (database content is lost)
+# or keep the database and stop only the expensive parts
+# (autoscaling must be disabled first, otherwise pending pods bring the nodes back):
+gcloud container clusters update kitapp-gke --node-pool main-pool --no-enable-autoscaling --zone us-central1-a
+gcloud container clusters resize kitapp-gke --node-pool main-pool --num-nodes 0 --zone us-central1-a --quiet
+gcloud compute instances stop kitapp-db --zone us-central1-a
+# resume: start the VM, then `terraform apply` restores the node pool and its autoscaling
+gcloud compute instances start kitapp-db --zone us-central1-a
+terraform -chdir=terraform apply
+```
+
+## Load testing
+
+The scripts in `locust/` work the same way against the local stack (`local`, `http://localhost:8080`)
+and the GKE deployment (`gcp`, `http://<ingress_ip>`).
+
+```bash
+pip install -r locust/requirements.txt
+TARGET=gcp                                   # or local
+HOST=http://$(terraform -chdir=terraform output -raw ingress_ip)   # or http://localhost:8080
+
+# 1. First admin account (the API cannot create admins)
+ADMIN_PASSWORD='<Strong!Pass1>' scripts/create-admin.sh $TARGET
+
+# 2. Content (8 books x 3 topics x 2 tests x 10 questions) and 500 student accounts
+python locust/seed.py --host $HOST --admin-user kitapp_admin --admin-password '<Strong!Pass1>' --students 500
+scripts/db-sql.sh $TARGET < locust/verify-users.sql   # checkout requires a verified email
+
+# 3a. Interactive (web UI on http://localhost:8089)
+locust -f locust/locustfile.py --host $HOST
+
+# 3b. Fixed load, headless
+locust -f locust/locustfile.py --host $HOST --headless -u 200 -r 10 -t 10m --csv locust/results/u200 --csv-full-history
+
+# 3c. Step load for the autoscaling experiment: 50 -> 100 -> 200 -> 300 -> 400 users,
+#     5 minutes each, then 10 minutes at 20 users to observe the scale-down
+locust -f locust/locustfile.py,locust/shapes.py --host $HOST --headless --csv locust/results/step --csv-full-history
+```
+
+**Scenario.** Each simulated user is a student with its own account (a new login ends the
+previous session of an account, so accounts are never shared between running users).
+After logging in, it opens the home screen (profile, library) and then repeats weighted
+tasks with 1–5 s think time:
+
+| Task | Weight | Requests | Services |
+|---|---|---|---|
+| Browse the store | 4 | store page, book detail, reviews | content |
+| Open the library | 3 | library, topics of a book, tests of a topic | content |
+| Solve a test | 4 | test, its questions, submit answers (70% correct) | content, exam |
+| View progress | 2 | statistics, past results, profile statistics | exam, user |
+| Buy a book | 1 | cart, add a paid book, checkout | commerce |
+
+Step profile settings: `KITAPP_STEPS`, `KITAPP_STEP_SECONDS`, `KITAPP_SPAWN_RATE`,
+`KITAPP_COOLDOWN`, `KITAPP_COOLDOWN_USERS` (see `locust/shapes.py`).
+Seed at least as many students as the maximum number of Locust users.
+
+### Experiments
+
+`scripts/run-experiment.sh` runs Locust and collects everything needed for the report:
+
+```bash
+# Autoscaling under a step load
+scripts/set-scaling.sh hpa
+scripts/run-experiment.sh hpa-step
+
+# Same load with autoscaling disabled (1 replica per service)
+scripts/set-scaling.sh fixed 1
+scripts/run-experiment.sh fixed1-step
+scripts/set-scaling.sh hpa
+
+# Fixed load levels
+scripts/run-experiment.sh u200 -u 200 -r 10 -t 10m
+
+# Compare runs
+python locust/analyze.py compare locust/results/hpa-step locust/results/fixed1-step \
+  --labels "HPA (1-5 replicas)" "Fixed (1 replica)" --out locust/results/compare
+```
+
+| Output (`locust/results/<name>/`) | Source |
+|---|---|
+| `locust_stats*.csv`, `locust_failures.csv` | Locust: requests/s, response-time percentiles, errors |
+| `pods.csv` | `metrics_recorder.py`: replicas (current/desired/ready), HPA CPU utilisation, pod CPU and memory, every 15 s |
+| `nodes.csv` | `metrics_recorder.py`: node count, node CPU/memory, pending pods |
+| `vm.csv` | `fetch_vm_metrics.py`: database VM CPU and memory from Cloud Monitoring |
+| `charts/timeline.png` | users, throughput, latency, errors, replicas, CPU, nodes and VM CPU on one time axis |
+| `charts/endpoints.png` | median and 95th percentile response time per endpoint |
+| `steps.csv`, `steps.md` | one row per load level (the first quarter of each level is excluded as warm-up) |
 
 ## Changes made for the cloud deployment
 

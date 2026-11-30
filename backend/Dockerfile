@@ -15,7 +15,8 @@ RUN --mount=type=cache,target=/root/.m2 \
 FROM eclipse-temurin:21-jre-alpine
 ARG SERVICE
 WORKDIR /app
-RUN addgroup -S spring && adduser -S spring -G spring
+RUN addgroup -S spring && adduser -S spring -G spring \
+    && mkdir -p /app/uploads && chown spring:spring /app/uploads
 COPY --from=build /app/${SERVICE}/target/${SERVICE}.jar app.jar
 USER spring:spring
 EXPOSE 8080

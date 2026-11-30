@@ -1,0 +1,6 @@
+locust>=2.32
+requests>=2.31
+# analysis (analyze.py)
+pandas>=2.2
+matplotlib>=3.8
+tabulate>=0.9

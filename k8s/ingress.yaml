@@ -1,0 +1,53 @@
+# Single public entry point: GKE creates an external HTTP load balancer on the
+# static IP reserved by Terraform and routes requests by path.
+# The load balancer uses longest-prefix matching, so e.g. /api/admin/users goes
+# to user-service while other /api/admin/... paths go to content-service.
+# Same routing as backend/gateway/nginx.conf (local docker compose).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: kitapp
+  namespace: kitapp
+  annotations:
+    kubernetes.io/ingress.class: gce
+    kubernetes.io/ingress.global-static-ip-name: kitapp-ingress-ip
+spec:
+  defaultBackend:
+    service:
+      name: admin-panel
+      port:
+        number: 80
+  rules:
+    - http:
+        paths:
+          # ---- user-service
+          - { path: /api/users,       pathType: Prefix, backend: { service: { name: user-service, port: { number: 8080 } } } }
+          - { path: /api/profile,     pathType: Prefix, backend: { service: { name: user-service, port: { number: 8080 } } } }
+          - { path: /api/parent,      pathType: Prefix, backend: { service: { name: user-service, port: { number: 8080 } } } }
+          - { path: /api/feedback,    pathType: Prefix, backend: { service: { name: user-service, port: { number: 8080 } } } }
+          - { path: /api/student,     pathType: Prefix, backend: { service: { name: user-service, port: { number: 8080 } } } }
+          - { path: /api/teacher,     pathType: Prefix, backend: { service: { name: user-service, port: { number: 8080 } } } }
+          - { path: /api/admin/users, pathType: Prefix, backend: { service: { name: user-service, port: { number: 8080 } } } }
+
+          # ---- commerce-service
+          - { path: /api/cart,                 pathType: Prefix, backend: { service: { name: commerce-service, port: { number: 8080 } } } }
+          - { path: /api/purchases,            pathType: Prefix, backend: { service: { name: commerce-service, port: { number: 8080 } } } }
+          - { path: /api/admin/purchases,      pathType: Prefix, backend: { service: { name: commerce-service, port: { number: 8080 } } } }
+          - { path: /api/admin/discount-codes, pathType: Prefix, backend: { service: { name: commerce-service, port: { number: 8080 } } } }
+
+          # ---- exam-service
+          - { path: /api/test-results, pathType: Prefix, backend: { service: { name: exam-service, port: { number: 8080 } } } }
+          - { path: /api/v1/notes,     pathType: Prefix, backend: { service: { name: exam-service, port: { number: 8080 } } } }
+
+          # ---- content-service
+          - { path: /api/books,           pathType: Prefix, backend: { service: { name: content-service, port: { number: 8080 } } } }
+          - { path: /api/topics,          pathType: Prefix, backend: { service: { name: content-service, port: { number: 8080 } } } }
+          - { path: /api/tests,           pathType: Prefix, backend: { service: { name: content-service, port: { number: 8080 } } } }
+          - { path: /api/questions,       pathType: Prefix, backend: { service: { name: content-service, port: { number: 8080 } } } }
+          - { path: /api/daily-questions, pathType: Prefix, backend: { service: { name: content-service, port: { number: 8080 } } } }
+          - { path: /api/files,           pathType: Prefix, backend: { service: { name: content-service, port: { number: 8080 } } } }
+          - { path: /api/publishers,      pathType: Prefix, backend: { service: { name: content-service, port: { number: 8080 } } } }
+          - { path: /api/admin,           pathType: Prefix, backend: { service: { name: content-service, port: { number: 8080 } } } }
+
+          # ---- admin panel (SPA)
+          - { path: /, pathType: Prefix, backend: { service: { name: admin-panel, port: { number: 80 } } } }

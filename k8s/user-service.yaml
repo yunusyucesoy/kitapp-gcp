@@ -1,0 +1,145 @@
+# user-service: registration, login (JWT), profiles, parents, classrooms,
+# user administration, feedback. Owns the database schema (Flyway migrations).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: user-service
+  namespace: kitapp
+  labels:
+    app.kubernetes.io/name: user-service
+    app.kubernetes.io/part-of: kitapp
+spec:
+  # No `replicas` field: the HorizontalPodAutoscaler below owns the replica count.
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: user-service
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: user-service
+        app.kubernetes.io/part-of: kitapp
+    spec:
+      serviceAccountName: kitapp-backend
+      terminationGracePeriodSeconds: 45
+      # Spread the replicas over the nodes when possible.
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: user-service
+      containers:
+        - name: app
+          image: user-service
+          ports:
+            - name: http
+              containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: kitapp-config
+            - secretRef:
+                name: kitapp-secrets
+          env:
+            - name: FLYWAY_ENABLED
+              value: "true"
+            - name: JAVA_TOOL_OPTIONS
+              value: "-XX:+ExitOnOutOfMemoryError"
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: 1000m
+              memory: 768Mi
+          # Spring Boot needs up to ~2 minutes to start on a quarter core
+          # (longer for user-service on the first start, which runs the migrations).
+          startupProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: http
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: http
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: http
+            periodSeconds: 10
+            failureThreshold: 3
+          lifecycle:
+            # Give the load balancer time to stop sending traffic before shutdown.
+            preStop:
+              exec:
+                command: ["sleep", "10"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: user-service
+  namespace: kitapp
+  labels:
+    app.kubernetes.io/name: user-service
+    app.kubernetes.io/part-of: kitapp
+  annotations:
+    cloud.google.com/neg: '{"ingress": true}'
+    cloud.google.com/backend-config: '{"default": "backend-service-config"}'
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: user-service
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: user-service
+  namespace: kitapp
+  labels:
+    app.kubernetes.io/name: user-service
+    app.kubernetes.io/part-of: kitapp
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: user-service
+  minReplicas: 1
+  maxReplicas: 5
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 60 # percent of the 250m CPU request
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies:
+        - type: Percent
+          value: 100 # at most double the replicas
+          periodSeconds: 15
+        - type: Pods
+          value: 2 # or add 2 pods
+          periodSeconds: 15
+      selectPolicy: Max
+    scaleDown:
+      stabilizationWindowSeconds: 300 # wait 5 minutes before removing pods
+      policies:
+        - type: Pods
+          value: 1
+          periodSeconds: 60

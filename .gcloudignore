@@ -1,0 +1,17 @@
+# Files not uploaded to Cloud Build (gcloud builds submit).
+# Only backend/ and admin-panel/ are needed to build the images.
+.git/
+.gitignore
+.gcloudignore
+.build/
+terraform/
+k8s/
+functions/
+locust/
+scripts/
+target/
+node_modules/
+dist/
+uploads/
+.env
+.DS_Store

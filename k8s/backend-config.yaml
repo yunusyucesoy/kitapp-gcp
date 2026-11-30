@@ -1,0 +1,32 @@
+# Health checks of the HTTP load balancer created by the Ingress.
+# A backend receives traffic only while its health check passes.
+apiVersion: cloud.google.com/v1
+kind: BackendConfig
+metadata:
+  name: backend-service-config
+  namespace: kitapp
+spec:
+  timeoutSec: 60
+  connectionDraining:
+    drainingTimeoutSec: 30
+  healthCheck:
+    type: HTTP
+    requestPath: /actuator/health/readiness
+    port: 8080
+    checkIntervalSec: 10
+    timeoutSec: 5
+    healthyThreshold: 1
+    unhealthyThreshold: 3
+---
+apiVersion: cloud.google.com/v1
+kind: BackendConfig
+metadata:
+  name: admin-panel-config
+  namespace: kitapp
+spec:
+  healthCheck:
+    type: HTTP
+    requestPath: /healthz
+    port: 80
+    checkIntervalSec: 10
+    timeoutSec: 5
