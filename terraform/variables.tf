@@ -1,3 +1,7 @@
+# ---------------------------------------------------------------------------
+# Settings that can be changed (terraform.tfvars or -var)
+# ---------------------------------------------------------------------------
+
 variable "project_id" {
   description = "GCP project ID"
   type        = string
@@ -10,47 +14,16 @@ variable "region" {
 }
 
 variable "zone" {
-  description = "Zone for the GKE cluster and the database VM"
+  description = "Zone for the GKE cluster and the VMs"
   type        = string
   default     = "us-central1-a"
 }
 
-# ---------------------------------------------------------------------------
-# Network
-# ---------------------------------------------------------------------------
-
-variable "subnet_cidr" {
-  description = "Primary range of the subnet (GKE nodes and VMs)"
-  type        = string
-  default     = "10.10.0.0/20"
-}
-
-variable "pods_cidr" {
-  description = "Secondary range for GKE pods"
-  type        = string
-  default     = "10.100.0.0/16"
-}
-
-variable "services_cidr" {
-  description = "Secondary range for GKE services"
-  type        = string
-  default     = "10.101.0.0/20"
-}
-
-variable "db_internal_ip" {
-  description = "Fixed internal IP of the database VM (inside subnet_cidr)"
-  type        = string
-  default     = "10.10.0.10"
-}
-
-# ---------------------------------------------------------------------------
-# GKE
-# ---------------------------------------------------------------------------
+# GKE nodes
 
 variable "node_machine_type" {
-  description = "Machine type of the GKE worker nodes"
-  type        = string
-  default     = "e2-standard-2"
+  type    = string
+  default = "e2-standard-2"
 }
 
 variable "node_min_count" {
@@ -65,78 +38,43 @@ variable "node_max_count" {
   default     = 4
 }
 
-variable "node_disk_size_gb" {
-  description = "Boot disk size of each node"
-  type        = number
-  default     = 30
-}
-
 variable "node_spot" {
   description = "Use Spot VMs for the nodes (cheaper, but nodes can be reclaimed during experiments)"
   type        = bool
   default     = false
 }
 
-variable "k8s_namespace" {
-  description = "Kubernetes namespace of the application"
-  type        = string
-  default     = "kitapp"
-}
-
-variable "k8s_backend_service_account" {
-  description = "Kubernetes service account used by the backend pods (Workload Identity)"
-  type        = string
-  default     = "kitapp-backend"
-}
-
-# ---------------------------------------------------------------------------
 # Database VM
-# ---------------------------------------------------------------------------
 
 variable "db_machine_type" {
-  description = "Machine type of the PostgreSQL + Redis VM"
-  type        = string
-  default     = "e2-medium"
+  type    = string
+  default = "e2-medium"
 }
 
-variable "db_disk_size_gb" {
-  description = "Boot disk size of the database VM"
-  type        = number
-  default     = 20
+# Load generator (experiments only)
+
+variable "locust_vm_enabled" {
+  description = "Create the Locust load-generator VM (only needed while running experiments)"
+  type        = bool
+  default     = false
 }
 
-variable "db_name" {
-  description = "PostgreSQL database name"
-  type        = string
-  default     = "kitapp"
+variable "locust_machine_type" {
+  type    = string
+  default = "e2-standard-4"
 }
 
-variable "db_user" {
-  description = "PostgreSQL user of the application"
-  type        = string
-  default     = "kitapp"
-}
-
-variable "db_max_connections" {
-  description = "PostgreSQL max_connections (4 services x replicas x Hikari pool size of 10)"
-  type        = number
-  default     = 300
-}
-
-# ---------------------------------------------------------------------------
-# Email (Cloud Function)
-# ---------------------------------------------------------------------------
+# Email delivery of the Cloud Function (empty SMTP host = emails are only logged)
 
 variable "email_dry_run" {
-  description = "Only log emails instead of sending them (load tests and demos)"
+  description = "Only log emails instead of sending them"
   type        = bool
   default     = true
 }
 
 variable "smtp_host" {
-  description = "SMTP server used by the email-sender function (empty = dry run)"
-  type        = string
-  default     = ""
+  type    = string
+  default = ""
 }
 
 variable "smtp_port" {
@@ -156,23 +94,30 @@ variable "smtp_password" {
 }
 
 variable "email_from" {
-  description = "Default sender address"
-  type        = string
-  default     = ""
+  type    = string
+  default = ""
 }
 
 # ---------------------------------------------------------------------------
-# Load generator (experiments only)
+# Fixed settings
 # ---------------------------------------------------------------------------
 
-variable "locust_vm_enabled" {
-  description = "Create the Locust load-generator VM (only needed while running experiments)"
-  type        = bool
-  default     = false
-}
+locals {
+  # Network: nodes and VMs, GKE pods, GKE services
+  subnet_cidr    = "10.10.0.0/20"
+  pods_cidr      = "10.100.0.0/16"
+  services_cidr  = "10.101.0.0/20"
+  db_internal_ip = "10.10.0.10"
 
-variable "locust_machine_type" {
-  description = "Machine type of the load generator (Locust runs one process per vCPU minus one)"
-  type        = string
-  default     = "e2-standard-4"
+  node_disk_size_gb = 30
+  db_disk_size_gb   = 20
+
+  db_name = "kitapp"
+  db_user = "kitapp"
+  # 4 services x up to 5 replicas x Hikari pool of 10, plus headroom
+  db_max_connections = 300
+
+  # Must match k8s/namespace.yaml and k8s/service-account.yaml
+  k8s_namespace               = "kitapp"
+  k8s_backend_service_account = "kitapp-backend"
 }

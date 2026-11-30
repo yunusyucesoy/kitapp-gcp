@@ -8,31 +8,12 @@ resource "random_password" "redis" {
   special = false
 }
 
-resource "google_service_account" "db_vm" {
-  account_id   = "kitapp-db-vm"
-  display_name = "Kitapp database VM"
-
-  depends_on = [google_project_service.services]
-}
-
-# Ops Agent: CPU, memory and disk metrics of the VM for the performance evaluation.
-resource "google_project_iam_member" "db_vm" {
-  for_each = toset([
-    "roles/logging.logWriter",
-    "roles/monitoring.metricWriter",
-  ])
-
-  project = var.project_id
-  role    = each.value
-  member  = "serviceAccount:${google_service_account.db_vm.email}"
-}
-
 resource "google_compute_address" "db_internal" {
   name         = "kitapp-db-internal-ip"
   region       = var.region
   subnetwork   = google_compute_subnetwork.main.id
   address_type = "INTERNAL"
-  address      = var.db_internal_ip
+  address      = local.db_internal_ip
 }
 
 # PostgreSQL 16 + Redis on one Compute Engine VM, private IP only.
@@ -49,7 +30,7 @@ resource "google_compute_instance" "db" {
   boot_disk {
     initialize_params {
       image = "debian-cloud/debian-12"
-      size  = var.db_disk_size_gb
+      size  = local.db_disk_size_gb
       type  = "pd-balanced"
     }
   }
@@ -61,7 +42,7 @@ resource "google_compute_instance" "db" {
   }
 
   service_account {
-    email  = google_service_account.db_vm.email
+    email  = google_service_account.sa["vm"].email
     scopes = ["cloud-platform"]
   }
 
@@ -72,18 +53,18 @@ resource "google_compute_instance" "db" {
   metadata = {
     enable-oslogin = "TRUE"
     startup-script = templatefile("${path.module}/templates/db-startup.sh.tftpl", {
-      db_name         = var.db_name
-      db_user         = var.db_user
+      db_name         = local.db_name
+      db_user         = local.db_user
       db_password     = random_password.db.result
       redis_password  = random_password.redis.result
-      max_connections = var.db_max_connections
-      allowed_cidrs   = [var.subnet_cidr, var.pods_cidr]
+      max_connections = local.db_max_connections
+      allowed_cidrs   = [local.subnet_cidr, local.pods_cidr]
     })
   }
 
   depends_on = [
     google_compute_router_nat.main,
-    google_project_iam_member.db_vm,
+    google_project_iam_member.roles,
   ]
 }
 

@@ -62,38 +62,38 @@ so clients use one host and the API paths are unchanged:
 | `backend/gateway/` | Local Nginx gateway reproducing the Ingress routing |
 | `admin-panel/` | React + TypeScript (Vite) admin panel, Dockerfile, Nginx config |
 | `functions/email-sender/` | Pub/Sub-triggered Cloud Function (Python 3.12) |
-| `terraform/` | Infrastructure as Code: VPC, Cloud NAT, firewall, GKE cluster, database VM, Artifact Registry, Cloud Storage, Pub/Sub, Cloud Function, service accounts, optional load-generator VM |
+| `Makefile` | Entry point for every deployment and experiment step (`make` lists them) |
+| `terraform/` | Infrastructure as Code: network, GKE, database VM, storage, Pub/Sub, Cloud Function, service accounts (`iam.tf`), optional load-generator VM |
 | `k8s/` | Kubernetes manifests (Kustomize base): Deployments, Services, HPAs, Ingress, BackendConfigs |
 | `cloudbuild.yaml` | Builds all images on Cloud Build |
-| `scripts/build-push.sh` | Builds and pushes the images |
-| `scripts/deploy.sh` | Generates the environment overlay from Terraform outputs and deploys to GKE |
-| `scripts/create-admin.sh` | Creates the first SUPER_ADMIN account |
-| `scripts/db-sql.sh` | Runs SQL on the database (local container or the GCP VM over IAP) |
-| `locust/` | Seed script, Locust scenario and step load profile |
+| `scripts/` | `build-push.sh`, `deploy.sh`, `seed.sh`, `run-experiment.sh`, `set-scaling.sh`, `pause.sh`, `resume.sh`, `db-sql.sh` |
+| `locust/` | Seed script, Locust scenario, step load profile, metrics recorder, analysis |
 
 ## Deploying on GCP
 
-Prerequisites: `gcloud`, `terraform` (>= 1.6), `kubectl`, `gke-gcloud-auth-plugin`, a GCP project with billing.
+Prerequisites: `gcloud`, `terraform` (>= 1.6), `kubectl`, `gke-gcloud-auth-plugin`, `make`,
+Python 3 with `pip install -r locust/requirements.txt`, and a GCP project with billing.
 
 ```bash
-# 0. Authenticate
 gcloud auth login
 gcloud auth application-default login
 gcloud config set project <PROJECT_ID>
+cp terraform/terraform.tfvars.example terraform/terraform.tfvars   # set project_id
 
-# 1. Infrastructure (~15 min)
-cd terraform
-cp terraform.tfvars.example terraform.tfvars   # set project_id
-terraform init
-terraform apply
-cd ..
-
-# 2. Build and push the images on Cloud Build (~10 min)
-scripts/build-push.sh
-
-# 3. Deploy to GKE: user-service first (database migrations), then the rest
-scripts/deploy.sh
+make infra    # infrastructure with Terraform (~15 min)
+make build    # images on Cloud Build (~2 min)
+make deploy   # GKE: user-service first (database migrations), then the rest (~10 min)
+make seed     # admin account, 8 books / 480 questions, 500 student accounts (~5 min)
 # -> http://<ingress_ip>   (terraform -chdir=terraform output ingress_ip)
+#    admin panel user kitapp_admin, password in .build/admin-password
+```
+
+`make all` runs the four steps in order. Saving credit between work sessions:
+
+```bash
+make pause     # nodes to 0, VMs stopped; data and load balancer kept
+make resume    # back in ~10 min
+make destroy   # remove everything (database content is lost)
 ```
 
 Useful commands:
@@ -105,45 +105,19 @@ gcloud functions logs read email-sender --region us-central1   # email function
 gcloud compute ssh kitapp-db --zone us-central1-a --tunnel-through-iap   # database VM
 ```
 
-Saving credit between work sessions:
-
-```bash
-terraform -chdir=terraform destroy   # remove everything (database content is lost)
-# or keep the database and stop only the expensive parts
-# (autoscaling must be disabled first, otherwise pending pods bring the nodes back):
-gcloud container clusters update kitapp-gke --node-pool main-pool --no-enable-autoscaling --zone us-central1-a
-gcloud container clusters resize kitapp-gke --node-pool main-pool --num-nodes 0 --zone us-central1-a --quiet
-gcloud compute instances stop kitapp-db --zone us-central1-a
-# resume: start the VM, then `terraform apply` restores the node pool and its autoscaling
-gcloud compute instances start kitapp-db --zone us-central1-a
-terraform -chdir=terraform apply
-```
-
 ## Load testing
 
-The scripts in `locust/` work the same way against the local stack (`local`, `http://localhost:8080`)
-and the GKE deployment (`gcp`, `http://<ingress_ip>`).
+The test data comes from `make seed` (or `make local-seed` for the docker compose stack).
+Locust can also be run directly:
 
 ```bash
-pip install -r locust/requirements.txt
-TARGET=gcp                                   # or local
 HOST=http://$(terraform -chdir=terraform output -raw ingress_ip)   # or http://localhost:8080
 
-# 1. First admin account (the API cannot create admins)
-ADMIN_PASSWORD='<Strong!Pass1>' scripts/create-admin.sh $TARGET
-
-# 2. Content (8 books x 3 topics x 2 tests x 10 questions) and 500 student accounts
-python locust/seed.py --host $HOST --admin-user kitapp_admin --admin-password '<Strong!Pass1>' --students 500
-scripts/db-sql.sh $TARGET < locust/verify-users.sql   # checkout requires a verified email
-
-# 3a. Interactive (web UI on http://localhost:8089)
+# Interactive (web UI on http://localhost:8089)
 locust -f locust/locustfile.py --host $HOST
 
-# 3b. Fixed load, headless
-locust -f locust/locustfile.py --host $HOST --headless -u 200 -r 10 -t 10m --csv locust/results/u200 --csv-full-history
-
-# 3c. Step load for the autoscaling experiment: 50 -> 100 -> 200 -> 300 -> 400 users,
-#     5 minutes each, then 10 minutes at 20 users to observe the scale-down
+# Step load for the autoscaling experiment: 50 -> 100 -> 200 -> 300 -> 400 users,
+# 5 minutes each, then 10 minutes at 20 users to observe the scale-down
 locust -f locust/locustfile.py,locust/shapes.py --host $HOST --headless --csv locust/results/step --csv-full-history
 ```
 
@@ -166,35 +140,27 @@ Seed at least as many students as the maximum number of Locust users.
 
 ### Experiments
 
-`scripts/run-experiment.sh` runs Locust and collects everything needed for the report.
+`make experiment` (`scripts/run-experiment.sh`) runs Locust and collects everything needed for the report.
 
 The load is generated from a separate VM in the same region (outside the cluster), so that the
-measurements are not distorted by a home internet connection (~150-200 ms round trip to
+measurements are not distorted by a home internet connection (~190 ms round trip from Turkey to
 us-central1) or by the load generator sharing CPU with the pods under test. The VM reaches the
-application through the public load balancer, like real users. It exists only during experiments:
+application through the public load balancer, like real users. It exists only during experiments.
 
 ```bash
-terraform -chdir=terraform apply -var locust_vm_enabled=true   # e2-standard-4, Locust with 3 processes
-# ... experiments below (run-experiment.sh uses the VM automatically; LOCAL_LOCUST=1 to run locally)
-terraform -chdir=terraform apply                                # remove the VM again
-```
+make loadgen-up                                  # e2-standard-4, Locust with 3 processes
 
-```bash
-# Autoscaling under a step load
-scripts/set-scaling.sh hpa
-scripts/run-experiment.sh hpa-step
+make scaling-hpa                                 # autoscaling under a step load
+make experiment NAME=hpa-step
 
-# Same load with autoscaling disabled (1 replica per service)
-scripts/set-scaling.sh fixed 1
-scripts/run-experiment.sh fixed1-step
-scripts/set-scaling.sh hpa
+make scaling-fixed REPLICAS=1                    # same load, 1 fixed replica per service
+make experiment NAME=fixed1-step
+make scaling-hpa
 
-# Fixed load levels
-scripts/run-experiment.sh u200 -u 200 -r 10 -t 10m
+make experiment NAME=u200 ARGS="-u 200 -r 10 -t 10m"   # fixed load level
 
-# Compare runs
-python locust/analyze.py compare locust/results/hpa-step locust/results/fixed1-step \
-  --labels "HPA (1-5 replicas)" "Fixed (1 replica)" --out locust/results/compare
+make compare RUNS="hpa-step fixed1-step" LABELS="HPA Fixed"
+make loadgen-down
 ```
 
 | Output (`locust/results/<name>/`) | Source |
@@ -240,7 +206,9 @@ Backend environment variables (see `backend/.env.example`):
 | `REDIS_ENABLED`, `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD` | Shared state |
 | `EMAIL_TRANSPORT` | `smtp` or `pubsub` |
 | `GCP_PROJECT_ID`, `EMAIL_TOPIC` | Pub/Sub topic for email jobs |
-| `DO_SPACES_*` | S3-compatible storage; on GCP `storage.googleapis.com` with HMAC keys |
+| `STORAGE_PROVIDER`, `GCS_BUCKET` | `gcs` on GCP: private Cloud Storage bucket, accessed through Workload Identity (no keys) |
+
+On GKE these values are set by `scripts/deploy.sh` from the Terraform outputs.
 
 ## Running locally
 

@@ -8,23 +8,6 @@
 #   terraform apply -var locust_vm_enabled=true    # before the experiments
 #   terraform apply                                # remove it afterwards
 
-resource "google_service_account" "locust_vm" {
-  count = var.locust_vm_enabled ? 1 : 0
-
-  account_id   = "kitapp-locust-vm"
-  display_name = "Kitapp load generator"
-
-  depends_on = [google_project_service.services]
-}
-
-resource "google_project_iam_member" "locust_vm" {
-  for_each = var.locust_vm_enabled ? toset(["roles/logging.logWriter", "roles/monitoring.metricWriter"]) : toset([])
-
-  project = var.project_id
-  role    = each.value
-  member  = "serviceAccount:${google_service_account.locust_vm[0].email}"
-}
-
 resource "google_compute_instance" "locust" {
   count = var.locust_vm_enabled ? 1 : 0
 
@@ -49,7 +32,7 @@ resource "google_compute_instance" "locust" {
   }
 
   service_account {
-    email  = google_service_account.locust_vm[0].email
+    email  = google_service_account.sa["vm"].email
     scopes = ["cloud-platform"]
   }
 
@@ -75,5 +58,5 @@ resource "google_compute_instance" "locust" {
     EOT
   }
 
-  depends_on = [google_project_iam_member.locust_vm]
+  depends_on = [google_project_iam_member.roles]
 }

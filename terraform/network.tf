@@ -9,7 +9,7 @@ resource "google_compute_subnetwork" "main" {
   name          = "kitapp-subnet"
   region        = var.region
   network       = google_compute_network.main.id
-  ip_cidr_range = var.subnet_cidr
+  ip_cidr_range = local.subnet_cidr
 
   # Private nodes and the VM reach Google APIs (Artifact Registry, Pub/Sub,
   # Cloud Storage) without external IPs.
@@ -17,12 +17,12 @@ resource "google_compute_subnetwork" "main" {
 
   secondary_ip_range {
     range_name    = "pods"
-    ip_cidr_range = var.pods_cidr
+    ip_cidr_range = local.pods_cidr
   }
 
   secondary_ip_range {
     range_name    = "services"
-    ip_cidr_range = var.services_cidr
+    ip_cidr_range = local.services_cidr
   }
 }
 
@@ -53,7 +53,7 @@ resource "google_compute_firewall" "db_from_gke" {
   network   = google_compute_network.main.id
   direction = "INGRESS"
 
-  source_ranges = [var.subnet_cidr, var.pods_cidr]
+  source_ranges = [local.subnet_cidr, local.pods_cidr]
   target_tags   = ["kitapp-db"]
 
   allow {

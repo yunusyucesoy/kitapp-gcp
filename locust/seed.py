@@ -241,8 +241,7 @@ def main() -> None:
         writer.writerow(["username", "password"])
         writer.writerows([u, STUDENT_PASSWORD] for u in usernames)
     print(f"==> Done. {len(usernames)} accounts written to {out}")
-    print("    Next: mark them email-verified (required for checkout):")
-    print("    scripts/db-sql.sh local|gcp < locust/verify-users.sql")
+    print("    (scripts/seed.sh also marks them email-verified, which checkout requires)")
 
 
 if __name__ == "__main__":

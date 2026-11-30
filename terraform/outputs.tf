@@ -24,11 +24,11 @@ output "db_host" {
 }
 
 output "db_url" {
-  value = "jdbc:postgresql://${google_compute_instance.db.network_interface[0].network_ip}:5432/${var.db_name}"
+  value = "jdbc:postgresql://${google_compute_instance.db.network_interface[0].network_ip}:5432/${local.db_name}"
 }
 
 output "db_user" {
-  value = var.db_user
+  value = local.db_user
 }
 
 output "db_password" {
@@ -52,12 +52,12 @@ output "build_staging_dir" {
 
 output "cloudbuild_service_account" {
   description = "Service account used by scripts/build-push.sh"
-  value       = google_service_account.cloudbuild.id
+  value       = google_service_account.sa["build"].id
 }
 
 output "backend_gsa_email" {
   description = "Google service account annotated on the kitapp-backend Kubernetes service account"
-  value       = google_service_account.backend.email
+  value       = google_service_account.sa["backend"].email
 }
 
 output "email_topic" {

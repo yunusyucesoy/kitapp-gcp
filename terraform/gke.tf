@@ -1,21 +1,3 @@
-resource "google_service_account" "gke_nodes" {
-  account_id   = "kitapp-gke-nodes"
-  display_name = "Kitapp GKE nodes"
-
-  depends_on = [google_project_service.services]
-}
-
-resource "google_project_iam_member" "gke_nodes" {
-  for_each = toset([
-    "roles/container.defaultNodeServiceAccount", # logging, monitoring, metadata
-    "roles/artifactregistry.reader",             # pull service images
-  ])
-
-  project = var.project_id
-  role    = each.value
-  member  = "serviceAccount:${google_service_account.gke_nodes.email}"
-}
-
 # Zonal cluster: its management fee is covered by the GKE free tier.
 resource "google_container_cluster" "main" {
   name     = "kitapp-gke"
@@ -88,11 +70,11 @@ resource "google_container_node_pool" "main" {
 
   node_config {
     machine_type = var.node_machine_type
-    disk_size_gb = var.node_disk_size_gb
+    disk_size_gb = local.node_disk_size_gb
     disk_type    = "pd-balanced"
     spot         = var.node_spot
 
-    service_account = google_service_account.gke_nodes.email
+    service_account = google_service_account.sa["gke_nodes"].email
     oauth_scopes    = ["https://www.googleapis.com/auth/cloud-platform"]
 
     workload_metadata_config {
@@ -108,5 +90,5 @@ resource "google_container_node_pool" "main" {
     ignore_changes = [initial_node_count]
   }
 
-  depends_on = [google_project_iam_member.gke_nodes]
+  depends_on = [google_project_iam_member.roles]
 }
