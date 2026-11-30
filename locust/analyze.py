@@ -37,6 +37,7 @@ SERVICE_COLORS = {
     "commerce-service": SERIES[3],
 }
 SERVICES = list(SERVICE_COLORS)
+POD_MEMORY_LIMIT_MIB = 768  # resources.limits.memory of the backend pods (k8s/*-service.yaml)
 TEXT, TEXT_2, GRID = "#191919", "#666666", "#e6e6e6"
 
 plt.rcParams.update({
@@ -120,6 +121,12 @@ def plateaus(hist: pd.DataFrame, min_seconds: float = 60, warmup: float = 0.25) 
     return segments
 
 
+def memory_per_pod(p: pd.DataFrame) -> pd.Series:
+    """Average memory of one pod of a service (MiB)."""
+    pods = pd.to_numeric(p["pods_measured"], errors="coerce").where(lambda n: n > 0)
+    return pd.to_numeric(p["memory_mib"], errors="coerce") / pods
+
+
 def window(df, start, end):
     return df[(df["minute"] >= start) & (df["minute"] <= end)] if df is not None else None
 
@@ -146,12 +153,17 @@ def step_table(data: dict) -> pd.DataFrame:
                     row[f"{short(svc)}_replicas"] = round(p["replicas"].mean(), 1)
                     row[f"{short(svc)}_cpu_pct"] = round(pd.to_numeric(p["hpa_cpu_utilization"],
                                                                        errors="coerce").mean(), 0)
+                    row[f"{short(svc)}_mem_mib_per_pod"] = round(memory_per_pod(p).mean(), 0)
         nodes = window(data["nodes"], s, e)
         if nodes is not None and len(nodes):
             row["nodes"] = int(nodes["nodes"].max())
+            row["node_cpu_pct"] = round(pd.to_numeric(nodes["node_cpu_percent_avg"], errors="coerce").mean(), 1)
+            row["node_mem_pct"] = round(pd.to_numeric(nodes["node_memory_percent_avg"], errors="coerce").mean(), 1)
         vm = window(data["vm"], s, e)
         if vm is not None and len(vm):
             row["db_vm_cpu_pct"] = round(vm["cpu_percent"].mean(), 1)
+            if "memory_percent" in vm:
+                row["db_vm_mem_pct"] = round(pd.to_numeric(vm["memory_percent"], errors="coerce").mean(), 1)
         rows.append(row)
     return pd.DataFrame(rows)
 
@@ -162,9 +174,9 @@ def timeline(data: dict, out: Path) -> None:
     hist, pods, nodes, vm = data["history"], data["pods"], data["nodes"], data["vm"]
     panels = ["users", "rps", "latency", "errors"]
     if pods is not None:
-        panels += ["replicas", "cpu"]
+        panels += ["replicas", "cpu", "memory"]
     if nodes is not None:
-        panels.append("nodes")
+        panels += ["nodes", "node_usage"]
     if vm is not None:
         panels.append("vm")
 
@@ -210,14 +222,36 @@ def timeline(data: dict, out: Path) -> None:
             ax.set_title("CPU per service (% of pod CPU request)")
             legend_top(ax, 4)
             ax.set_ylim(bottom=0)
+        elif panel == "memory":
+            for svc in SERVICES:
+                p = pods[pods["deployment"] == svc]
+                if len(p):
+                    ax.plot(p["minute"], memory_per_pod(p), color=SERVICE_COLORS[svc], label=short(svc))
+            ax.axhline(POD_MEMORY_LIMIT_MIB, color=TEXT_2, linestyle="--", linewidth=1)
+            ax.annotate(f"pod limit {POD_MEMORY_LIMIT_MIB} MiB", (1, POD_MEMORY_LIMIT_MIB), xytext=(0, 3),
+                        xycoords=("axes fraction", "data"), textcoords="offset points",
+                        ha="right", fontsize=8, color=TEXT_2)
+            ax.set_title("Memory per pod (MiB)")
+            legend_top(ax, 4)
+            ax.set_ylim(0, POD_MEMORY_LIMIT_MIB * 1.15)
+        elif panel == "node_usage":
+            for col, name, color in (("node_cpu_percent_avg", "CPU", SERIES[0]),
+                                     ("node_memory_percent_avg", "memory", SERIES[1])):
+                ax.plot(nodes["minute"], pd.to_numeric(nodes[col], errors="coerce"), color=color, label=name)
+            ax.set_title("GKE node usage (%, average over nodes)")
+            legend_top(ax, 2)
+            ax.set_ylim(0, 100)
         elif panel == "nodes":
             ax.step(nodes["minute"], nodes["nodes"], where="post", color=SERIES[6])
             ax.set_title("GKE nodes (cluster autoscaler)")
             ax.set_ylim(0, max(nodes["nodes"].max() + 1, 1))
             ax.yaxis.get_major_locator().set_params(integer=True)
         elif panel == "vm":
-            ax.plot(vm["minute"], vm["cpu_percent"], color=SERIES[0])
-            ax.set_title("Database VM CPU (%)")
+            ax.plot(vm["minute"], vm["cpu_percent"], color=SERIES[0], label="CPU")
+            if "memory_percent" in vm and vm["memory_percent"].notna().any():
+                ax.plot(vm["minute"], vm["memory_percent"], color=SERIES[1], label="memory")
+                legend_top(ax, 2)
+            ax.set_title("Database VM usage (%)")
             ax.set_ylim(0, 100)
 
     axes[-1].set_xlabel("minutes since start of test")
