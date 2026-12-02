@@ -66,8 +66,8 @@ so clients use one host and the API paths are unchanged:
 | `terraform/` | Infrastructure as Code: network, GKE, database VM, storage, Pub/Sub, Cloud Function, service accounts (`iam.tf`), optional load-generator VM |
 | `k8s/` | Kubernetes manifests (Kustomize base): Deployments, Services, HPAs, Ingress, BackendConfigs |
 | `cloudbuild.yaml` | Builds all images on Cloud Build |
-| `scripts/` | `build-push.sh`, `deploy.sh`, `seed.sh`, `run-experiment.sh`, `set-scaling.sh`, `pause.sh`, `resume.sh`, `db-sql.sh` |
-| `locust/` | Seed script, Locust scenario, step load profile, metrics recorder, analysis |
+| `scripts/` | `build-push.sh`, `deploy.sh`, `seed.sh`, `experiments.sh`, `pause.sh`, `resume.sh`, `db-sql.sh` |
+| `locust/` | Seed script, Locust scenario, step load profile, experiment runner for the VM, metrics recorder, analysis |
 
 ## Deploying on GCP
 
@@ -140,32 +140,34 @@ Seed at least as many students as the maximum number of Locust users.
 
 ### Experiments
 
-`make experiment` (`scripts/run-experiment.sh`) runs Locust and collects everything needed for the report.
-
-The load is generated from a separate VM in the same region (outside the cluster), so that the
-measurements are not distorted by a home internet connection (~190 ms round trip from Turkey to
-us-central1) or by the load generator sharing CPU with the pods under test. The VM reaches the
-application through the public load balancer, like real users. It exists only during experiments.
+The experiments run entirely on a separate load-generator VM in the same region (outside
+the cluster), so that the measurements are not distorted by a home internet connection
+(~190 ms round trip from Turkey to us-central1) or by the load generator sharing CPU with the
+pods under test. The VM reaches the application through the public load balancer, like real
+users. It also switches between autoscaling and fixed replicas and records the cluster state
+(its service account may use the GKE API), so the laptop can be turned off while the
+experiments run. The VM exists only during the experiments.
 
 ```bash
-make loadgen-up                                  # e2-standard-4, Locust with 3 processes
-
-make scaling-hpa                                 # autoscaling under a step load
-make experiment NAME=hpa-step
-
-make scaling-fixed REPLICAS=1                    # same load, 1 fixed replica per service
-make experiment NAME=fixed1-step
-make scaling-hpa
-
-make experiment NAME=u200 ARGS="-u 200 -r 10 -t 10m"   # fixed load level
-
+make loadgen-up       # e2-standard-4, Locust with 3 processes
+make experiments      # starts on the VM and returns (~80 min):
+                      #   hpa-step     step load, HPA on (each service starts from 1 replica)
+                      #   fixed1-step  same load, HPAs removed, 1 replica per service
+                      #   then the HPAs are restored
+make status           # progress
+make results          # download finished runs, add database VM metrics, draw charts
 make compare RUNS="hpa-step fixed1-step" LABELS="HPA Fixed"
-make loadgen-down
+make loadgen-down     # after make results: the runs on the VM are deleted with it
+
+# A single run, e.g. a fixed load level with the current scaling:
+make experiment NAME=u200 ARGS="-u 200 -r 10 -t 10m"
+make experiment NAME=fixed2-step SCALING=fixed-2
 ```
 
 | Output (`locust/results/<name>/`) | Source |
 |---|---|
 | `locust_stats*.csv`, `locust_failures.csv` | Locust: requests/s, response-time percentiles, errors |
+| `config.txt`, `start`, `end` | What was tested (scaling, HPAs, deployments, nodes, image) and when |
 | `pods.csv` | `metrics_recorder.py`: replicas (current/desired/ready), HPA CPU utilisation, pod CPU and memory, every 15 s |
 | `nodes.csv` | `metrics_recorder.py`: node count, node CPU/memory, pending pods |
 | `vm.csv` | `fetch_vm_metrics.py`: database VM CPU and memory from Cloud Monitoring |

@@ -6,8 +6,8 @@ TF     := terraform -chdir=terraform
 export PYTHON
 
 .DEFAULT_GOAL := help
-.PHONY: help infra build deploy seed all loadgen-up loadgen-down experiment compare \
-        scaling-hpa scaling-fixed pause resume destroy local-up local-seed local-down
+.PHONY: help infra build deploy seed all loadgen-up loadgen-down experiments experiment \
+        status results compare pause resume destroy local-up local-seed local-down
 
 help: ## List the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-14s %s\n", $$1, $$2}'
@@ -31,25 +31,28 @@ all: infra build deploy seed ## Everything above, in order
 
 # ---- Experiments --------------------------------------------------------------
 
-loadgen-up: ## Create the Locust load-generator VM
+loadgen-up: ## Create the load-generator VM (the experiments run there)
 	$(TF) apply -var locust_vm_enabled=true
 
-loadgen-down: ## Remove the load-generator VM
+loadgen-down: ## Remove the load-generator VM (make results first)
 	$(TF) apply -var locust_vm_enabled=false
 
-experiment: ## Run an experiment: make experiment NAME=hpa-step [ARGS="-u 200 -r 10 -t 10m"]
-	@test -n "$(NAME)" || (echo "NAME is required, e.g. make experiment NAME=hpa-step" && exit 1)
-	scripts/run-experiment.sh $(NAME) $(ARGS)
+experiments: ## HPA vs 1 fixed replica under the step load, on the VM (~80 min)
+	scripts/experiments.sh start "hpa-step hpa" "fixed1-step fixed-1"
+
+experiment: ## One run: make experiment NAME=u200 [SCALING=hpa|fixed-N|keep] [ARGS="-u 200 -r 10 -t 10m"]
+	@test -n "$(NAME)" || (echo "NAME is required, e.g. make experiment NAME=u200" && exit 1)
+	scripts/experiments.sh start "$(NAME) $(or $(SCALING),keep) $(ARGS)"
+
+status: ## Progress of the experiments on the VM
+	scripts/experiments.sh status
+
+results: ## Download the finished runs, add VM metrics, draw the charts
+	scripts/experiments.sh results
 
 compare: ## Compare runs: make compare RUNS="hpa-step fixed1-step" LABELS="HPA Fixed"
 	$(PYTHON) locust/analyze.py compare $(addprefix locust/results/,$(RUNS)) \
 		--labels $(LABELS) --out locust/results/compare
-
-scaling-hpa: ## Autoscaling on (HPA)
-	scripts/set-scaling.sh hpa
-
-scaling-fixed: ## Autoscaling off: make scaling-fixed REPLICAS=1
-	scripts/set-scaling.sh fixed $(or $(REPLICAS),1)
 
 # ---- Cost control ---------------------------------------------------------------
 

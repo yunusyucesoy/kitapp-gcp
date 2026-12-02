@@ -5,7 +5,8 @@
 #   backend     backend pods (Workload Identity)          publish email jobs, media bucket
 #   build       Cloud Build: service images + function    run builds, push images, read source
 #   function    email-sender (runtime and its trigger)    receive events, invoke the function
-#   vm          database VM and load-generator VM         write logs and metrics (Ops Agent)
+#   vm          database VM                               write logs and metrics (Ops Agent)
+#   loadgen     load-generator VM                         switch scaling, read pod/node metrics
 #
 # A dedicated build account is needed because the organization policy
 # iam.automaticIamGrantsForDefaultServiceAccounts leaves the default Compute
@@ -18,6 +19,7 @@ locals {
     build     = { id = "kitapp-build", name = "Kitapp builds" }
     function  = { id = "kitapp-function", name = "Kitapp email-sender function" }
     vm        = { id = "kitapp-vm", name = "Kitapp VMs" }
+    loadgen   = { id = "kitapp-loadgen", name = "Kitapp load generator" }
   }
 
   project_roles = {
@@ -38,6 +40,10 @@ locals {
     vm = [
       "roles/logging.logWriter",
       "roles/monitoring.metricWriter",
+    ]
+    # The experiments run on the VM: kubectl scale, HPAs, kubectl top.
+    loadgen = [
+      "roles/container.developer",
     ]
   }
 

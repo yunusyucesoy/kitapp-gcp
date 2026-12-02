@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Turns the output of a load test run into charts and tables for the report.
 
-A run directory (created by scripts/run-experiment.sh) contains:
+A run directory (created by scripts/experiments.sh) contains:
   locust_stats_history.csv, locust_stats.csv, locust_failures.csv   (Locust --csv)
   pods.csv, nodes.csv                                                (metrics_recorder.py, optional)
   vm.csv                                                             (fetch_vm_metrics.py, optional)
