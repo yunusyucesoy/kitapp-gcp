@@ -1,0 +1,193 @@
+[2026-12-06 14:57:54,758] kitapp-locust/INFO/locust.main: Starting Locust 2.48.0
+[2026-12-06 14:57:54,811] kitapp-locust/INFO/locust.runners: kitapp-locust_7932422863ec4864abedd0b99e1705ca (index 0) reported as ready. 1 workers connected.
+[2026-12-06 14:57:54,812] kitapp-locust/INFO/locust.runners: kitapp-locust_0ad3c525d8c54d548daa9358bb98b0e1 (index 1) reported as ready. 2 workers connected.
+[2026-12-06 14:57:54,819] kitapp-locust/INFO/locust.runners: kitapp-locust_937e9ff917904ef8a84cdcf1ca6b8581 (index 2) reported as ready. 3 workers connected.
+[2026-12-06 14:57:55,802] kitapp-locust/INFO/locust.runners: Shape test starting.
+[2026-12-06 14:57:55,802] kitapp-locust/INFO/locust.runners: Shape worker starting
+[2026-12-06 14:57:55,802] kitapp-locust/INFO/locust.runners: Shape test updating to 50 users at 10.00 spawn rate
+[2026-12-06 14:57:55,803] kitapp-locust/INFO/locust.runners: Sending spawn jobs of 50 users at 10.00 spawn rate to 3 ready workers
+[2026-12-06 14:57:59,831] kitapp-locust/INFO/locust.runners: All users spawned: {"Student": 50} (50 total users)
+[2026-12-06 15:02:56,804] kitapp-locust/INFO/locust.runners: Shape test updating to 100 users at 10.00 spawn rate
+[2026-12-06 15:02:56,804] kitapp-locust/INFO/locust.runners: Sending spawn jobs of 100 users at 10.00 spawn rate to 3 ready workers
+[2026-12-06 15:03:00,867] kitapp-locust/INFO/locust.runners: All users spawned: {"Student": 100} (100 total users)
+[2026-12-06 15:07:56,170] kitapp-locust/INFO/locust.runners: Shape test updating to 200 users at 10.00 spawn rate
+[2026-12-06 15:07:56,170] kitapp-locust/INFO/locust.runners: Sending spawn jobs of 200 users at 10.00 spawn rate to 3 ready workers
+[2026-12-06 15:08:05,310] kitapp-locust/INFO/locust.runners: All users spawned: {"Student": 200} (200 total users)
+[2026-12-06 15:12:56,224] kitapp-locust/INFO/locust.runners: Shape test updating to 300 users at 10.00 spawn rate
+[2026-12-06 15:12:56,224] kitapp-locust/INFO/locust.runners: Sending spawn jobs of 300 users at 10.00 spawn rate to 3 ready workers
+[2026-12-06 15:13:05,377] kitapp-locust/INFO/locust.runners: All users spawned: {"Student": 300} (300 total users)
+[2026-12-06 15:17:56,412] kitapp-locust/INFO/locust.runners: Shape test updating to 400 users at 10.00 spawn rate
+[2026-12-06 15:17:56,412] kitapp-locust/INFO/locust.runners: Sending spawn jobs of 400 users at 10.00 spawn rate to 3 ready workers
+[2026-12-06 15:18:05,566] kitapp-locust/INFO/locust.runners: All users spawned: {"Student": 400} (400 total users)
+[2026-12-06 15:22:56,733] kitapp-locust/INFO/locust.runners: Shape test updating to 20 users at 10.00 spawn rate
+[2026-12-06 15:22:56,733] kitapp-locust/INFO/locust.runners: Sending spawn jobs of 20 users at 10.00 spawn rate to 3 ready workers
+[2026-12-06 15:22:57,821] kitapp-locust/ERROR/locust.user.task: ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))
+Traceback (most recent call last):
+  File "/opt/locust/lib/python3.11/site-packages/urllib3/connectionpool.py", line 793, in urlopen
+    response = self._make_request(
+               ^^^^^^^^^^^^^^^^^^^
+  File "/opt/locust/lib/python3.11/site-packages/urllib3/connectionpool.py", line 540, in _make_request
+    response = conn.getresponse()
+               ^^^^^^^^^^^^^^^^^^
+  File "/opt/locust/lib/python3.11/site-packages/urllib3/connection.py", line 638, in getresponse
+    httplib_response = super().getresponse()
+                       ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.11/http/client.py", line 1403, in getresponse
+    response.begin()
+  File "/usr/lib/python3.11/http/client.py", line 323, in begin
+    version, status, reason = self._read_status()
+                              ^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.11/http/client.py", line 284, in _read_status
+    line = str(self.fp.readline(_MAXLINE + 1), "iso-8859-1")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.11/socket.py", line 706, in readinto
+    return self._sock.recv_into(b)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/locust/lib/python3.11/site-packages/gevent/_socketcommon.py", line 682, in recv_into
+    return self._sock.recv_into(*args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/opt/locust/lib/python3.11/site-packages/requests/adapters.py", line 696, in send
+    resp = conn.urlopen(
+           ^^^^^^^^^^^^^
+  File "/opt/locust/lib/python3.11/site-packages/urllib3/connectionpool.py", line 847, in urlopen
+    retries = retries.increment(
+              ^^^^^^^^^^^^^^^^^^
+  File "/opt/locust/lib/python3.11/site-packages/urllib3/util/retry.py", line 510, in increment
+    raise reraise(type(error), error, _stacktrace)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/locust/lib/python3.11/site-packages/urllib3/util/util.py", line 38, in reraise
+    raise value.with_traceback(tb)
+  File "/opt/locust/lib/python3.11/site-packages/urllib3/connectionpool.py", line 793, in urlopen
+    response = self._make_request(
+               ^^^^^^^^^^^^^^^^^^^
+  File "/opt/locust/lib/python3.11/site-packages/urllib3/connectionpool.py", line 540, in _make_request
+    response = conn.getresponse()
+               ^^^^^^^^^^^^^^^^^^
+  File "/opt/locust/lib/python3.11/site-packages/urllib3/connection.py", line 638, in getresponse
+    httplib_response = super().getresponse()
+                       ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.11/http/client.py", line 1403, in getresponse
+    response.begin()
+  File "/usr/lib/python3.11/http/client.py", line 323, in begin
+    version, status, reason = self._read_status()
+                              ^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.11/http/client.py", line 284, in _read_status
+    line = str(self.fp.readline(_MAXLINE + 1), "iso-8859-1")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.11/socket.py", line 706, in readinto
+    return self._sock.recv_into(b)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/locust/lib/python3.11/site-packages/gevent/_socketcommon.py", line 682, in recv_into
+    return self._sock.recv_into(*args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+urllib3.exceptions.ProtocolError: ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/opt/locust/lib/python3.11/site-packages/locust/user/task.py", line 363, in run
+    self.execute_next_task()
+  File "/opt/locust/lib/python3.11/site-packages/locust/user/task.py", line 396, in execute_next_task
+    self.execute_task(self._task_queue.popleft())
+  File "/opt/locust/lib/python3.11/site-packages/locust/user/task.py", line 513, in execute_task
+    task(self.user)
+  File "/home/beratcan557_gmail_com/kitapp-locust/locustfile.py", line 135, in browse_store
+    if resp.ok:
+       ^^^^^^^
+  File "/opt/locust/lib/python3.11/site-packages/requests/models.py", line 869, in ok
+    self.raise_for_status()
+  File "/opt/locust/lib/python3.11/site-packages/locust/clients.py", line 360, in raise_for_status
+    raise self.error
+  File "/opt/locust/lib/python3.11/site-packages/locust/clients.py", line 423, in __exit__
+    self.raise_for_status()
+  File "/opt/locust/lib/python3.11/site-packages/locust/clients.py", line 360, in raise_for_status
+    raise self.error
+  File "/opt/locust/lib/python3.11/site-packages/locust/clients.py", line 248, in _send_request_safe_mode
+    return super().request(method, url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/locust/lib/python3.11/site-packages/requests/sessions.py", line 651, in request
+    resp = self.send(prep, **send_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/locust/lib/python3.11/site-packages/requests/sessions.py", line 784, in send
+    r = adapter.send(request, **kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/locust/lib/python3.11/site-packages/requests/adapters.py", line 711, in send
+    raise ConnectionError(err, request=request)
+requests.exceptions.ConnectionError: ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))
+
+[2026-12-06 15:23:34,285] kitapp-locust/INFO/locust.runners: All users spawned: {"Student": 20} (20 total users)
+[2026-12-06 15:32:56,790] kitapp-locust/INFO/locust.runners: Shape test stopping
+[2026-12-06 15:32:56,791] kitapp-locust/INFO/locust.runners: Got quit message from master, shutting down...
+[2026-12-06 15:32:56,791] kitapp-locust/INFO/locust.runners: Got quit message from master, shutting down...
+[2026-12-06 15:32:56,794] kitapp-locust/INFO/locust.runners: Got quit message from master, shutting down...
+[2026-12-06 15:32:56,820] kitapp-locust/INFO/locust.main: Shutting down (exit code 0)
+[2026-12-06 15:32:56,820] kitapp-locust/INFO/locust.runners: Worker 'kitapp-locust_937e9ff917904ef8a84cdcf1ca6b8581' (index 2) quit. 0 workers ready.
+[2026-12-06 15:32:56,838] kitapp-locust/INFO/locust.main: Shutting down (exit code 0)
+[2026-12-06 15:32:56,839] kitapp-locust/INFO/locust.runners: Worker 'kitapp-locust_7932422863ec4864abedd0b99e1705ca' (index 0) quit. 0 workers ready.
+[2026-12-06 15:32:56,842] kitapp-locust/INFO/locust.main: Shutting down (exit code 0)
+[2026-12-06 15:32:56,842] kitapp-locust/INFO/locust.runners: Worker 'kitapp-locust_0ad3c525d8c54d548daa9358bb98b0e1' (index 1) quit. 0 workers ready.
+[2026-12-06 15:32:56,842] kitapp-locust/INFO/locust.runners: The last worker quit, stopping test.
+[2026-12-06 15:32:57,293] kitapp-locust/INFO/locust.main: Shape test completed, shutting down
+[2026-12-06 15:32:58,305] kitapp-locust/INFO/locust.main: Shutting down (exit code 1)
+Type     Name                                                                          # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      /api/books/[id]                                                                10761     0(0.00%) |    280      24   11539     65 |    5.12        0.00
+GET      /api/books/[id]/reviews                                                         5375     0(0.00%) |    265      21   12938     63 |    2.56        0.00
+GET      /api/books/for-user                                                             9907     0(0.00%) |    702      28   14692    220 |    4.72        0.00
+GET      /api/books/store                                                               11565     1(0.01%) |    383       1   13495     95 |    5.50        0.00
+GET      /api/cart                                                                       2782     0(0.00%) |    363      26   16991    100 |    1.32        0.00
+POST     /api/cart/add                                                                   1185     0(0.00%) |    550      35   18206    170 |    0.56        0.00
+POST     /api/cart/checkout                                                              1185     0(0.00%) |    761      47   19853    250 |    0.56        0.00
+GET      /api/profile/me                                                                  400     0(0.00%) |   1546      45    7759    850 |    0.19        0.00
+GET      /api/profile/stats                                                              2628     0(0.00%) |    537      32   18680    210 |    1.25        0.00
+GET      /api/questions/by-test/[id]                                                    11145     0(0.00%) |    280      23   12058     66 |    5.30        0.00
+GET      /api/test-results/my-results                                                    5351    13(0.24%) |   8022      32   54598   1300 |    2.55        0.01
+GET      /api/test-results/my-stats                                                      5416     8(0.15%) |   6663      24   51017    920 |    2.58        0.00
+POST     /api/test-results/submit                                                       10968     3(0.03%) |   9176      71   60008   2100 |    5.22        0.00
+GET      /api/tests/[id]                                                                11145     0(0.00%) |    335      20   12452     76 |    5.30        0.00
+GET      /api/tests/by-topic/[id]                                                        8551     0(0.00%) |    251      21   12042     63 |    4.07        0.00
+GET      /api/topics/by-book/[id]                                                        8552     0(0.00%) |    288      22   10871     63 |    4.07        0.00
+POST     /api/users/login                                                                 419     0(0.00%) |   1762     132    6854   1100 |    0.20        0.00
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                                                                    107335    25(0.02%) |   1978       1   60008    140 |   51.09        0.01
+
+Response time percentiles (approximated)
+Type     Name                                                                                  50%    66%    75%    80%    90%    95%    98%    99%  99.9% 99.99%   100% # reqs
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+GET      /api/books/[id]                                                                        65    160    210    260    600   1100   2700   3500   7500  11000  11539  10761
+GET      /api/books/[id]/reviews                                                                63    160    190    230    500   1000   2700   3700   7900  12938  12938   5375
+GET      /api/books/for-user                                                                   220    440    630    780   2000   3600   4700   6100  11000  14692  14692   9907
+GET      /api/books/store                                                                       95    170    240    350   1000   2300   3200   3600   7500  13000  13000  11565
+GET      /api/cart                                                                             100    170    250    330    740   1700   3300   4300   9900  16991  16991   2782
+POST     /api/cart/add                                                                         170    250    350    460    950   2500   4500   6800  16000  18000  18000   1185
+POST     /api/cart/checkout                                                                    250    410    520    680   1500   4200   5200   9800  16000  19853  19853   1185
+GET      /api/profile/me                                                                       850   1400   2100   2600   4200   5800   6800   7200   7759   7759   7759    400
+GET      /api/profile/stats                                                                    210    280    400    450   1000   3000   4300   5400  15000  18680  18680   2628
+GET      /api/questions/by-test/[id]                                                            66    160    210    260    610   1100   2800   3500   6800  12000  12000  11145
+GET      /api/test-results/my-results                                                         1300   7500  13000  17000  27000  33000  40000  44000  51000  54598  54598   5351
+GET      /api/test-results/my-stats                                                            920   5000  10000  14000  23000  30000  36000  39000  46000  51000  51000   5416
+POST     /api/test-results/submit                                                             2100   9200  15000  19000  29000  37000  44000  47000  55000  59000  60000  10968
+GET      /api/tests/[id]                                                                        76    140    190    280    850   2000   3000   3500   5900  12000  12000  11145
+GET      /api/tests/by-topic/[id]                                                               63    150    190    240    500   1000   2500   3300   5300  12000  12000   8551
+GET      /api/topics/by-book/[id]                                                               63    160    200    260    650   1500   2800   3500   5900  10871  10871   8552
+POST     /api/users/login                                                                     1100   2000   2800   3100   3900   4900   5900   6600   6854   6854   6854    419
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+         Aggregated                                                                            140    260    500    770   3500  14000  27000  34000  48000  55000  60000 107335
+
+Error report
+# occurrences      Error                                                                                               
+------------------|---------------------------------------------------------------------------------------------------------------------------------------------
+2                  GET /api/test-results/my-stats: HTTPError('500 Server Error: Internal Server Error for url: /api/test-results/my-stats')
+6                  GET /api/test-results/my-stats: HTTPError('401 Client Error: Unauthorized for url: /api/test-results/my-stats')
+1                  POST /api/test-results/submit: 'submit failed: 502'                                                 
+2                  POST /api/test-results/submit: 'submit failed: 500'                                                 
+5                  GET /api/test-results/my-results: HTTPError('500 Server Error: Internal Server Error for url: /api/test-results/my-results')
+8                  GET /api/test-results/my-results: HTTPError('401 Client Error: Unauthorized for url: /api/test-results/my-results')
+1                  GET /api/books/store: ConnectionResetError(104, 'Connection reset by peer')                         
+------------------|---------------------------------------------------------------------------------------------------------------------------------------------
+

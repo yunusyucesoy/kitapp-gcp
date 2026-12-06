@@ -1,0 +1,8 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,/api/test-results/my-stats,HTTPError('401 Client Error: Unauthorized for url: /api/test-results/my-stats'),6,2026-12-06T15:20:11Z,2026-12-06T15:22:48Z
+GET,/api/test-results/my-stats,HTTPError('500 Server Error: Internal Server Error for url: /api/test-results/my-stats'),2,2026-12-06T15:17:26Z,2026-12-06T15:22:22Z
+GET,/api/test-results/my-results,HTTPError('401 Client Error: Unauthorized for url: /api/test-results/my-results'),8,2026-12-06T15:21:07Z,2026-12-06T15:22:55Z
+POST,/api/test-results/submit,CatchResponseError('submit failed: 502'),1,2026-12-06T15:20:22Z,2026-12-06T15:20:22Z
+GET,/api/books/store,"ConnectionResetError(104, 'Connection reset by peer')",1,2026-12-06T15:22:57Z,2026-12-06T15:22:57Z
+POST,/api/test-results/submit,CatchResponseError('submit failed: 500'),2,2026-12-06T15:20:48Z,2026-12-06T15:22:26Z
+GET,/api/test-results/my-results,HTTPError('500 Server Error: Internal Server Error for url: /api/test-results/my-results'),5,2026-12-06T15:20:50Z,2026-12-06T15:22:53Z

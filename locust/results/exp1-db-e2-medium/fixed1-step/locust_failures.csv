@@ -1,0 +1,13 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,/api/tests/[id],HTTPError('502 Server Error: Bad Gateway for url: /api/tests/[id]'),3915,2026-12-06T15:55:29Z,2026-12-06T16:01:26Z
+GET,/api/test-results/my-stats,HTTPError('502 Server Error: Bad Gateway for url: /api/test-results/my-stats'),1740,2026-12-06T15:51:20Z,2026-12-06T15:58:31Z
+GET,/api/books/for-user,HTTPError('502 Server Error: Bad Gateway for url: /api/books/for-user'),3765,2026-12-06T15:55:29Z,2026-12-06T16:01:26Z
+GET,/api/books/[id],HTTPError('502 Server Error: Bad Gateway for url: /api/books/[id]'),3647,2026-12-06T15:55:29Z,2026-12-06T16:01:25Z
+GET,/api/test-results/my-stats,HTTPError('401 Client Error: Unauthorized for url: /api/test-results/my-stats'),1,2026-12-06T15:51:27Z,2026-12-06T15:51:27Z
+GET,/api/books/store,HTTPError('502 Server Error: Bad Gateway for url: /api/books/store'),5201,2026-12-06T15:44:48Z,2026-12-06T16:01:27Z
+GET,/api/topics/by-book/[id],HTTPError('502 Server Error: Bad Gateway for url: /api/topics/by-book/[id]'),4773,2026-12-06T15:55:29Z,2026-12-06T16:01:26Z
+GET,/api/questions/by-test/[id],HTTPError('502 Server Error: Bad Gateway for url: /api/questions/by-test/[id]'),4053,2026-12-06T15:55:29Z,2026-12-06T16:01:25Z
+GET,/api/test-results/my-results,HTTPError('502 Server Error: Bad Gateway for url: /api/test-results/my-results'),1860,2026-12-06T15:51:20Z,2026-12-06T15:58:27Z
+POST,/api/test-results/submit,CatchResponseError('submit failed: 502'),1096,2026-12-06T15:50:49Z,2026-12-06T15:57:37Z
+GET,/api/tests/by-topic/[id],HTTPError('502 Server Error: Bad Gateway for url: /api/tests/by-topic/[id]'),154,2026-12-06T15:55:29Z,2026-12-06T15:59:58Z
+GET,/api/books/[id]/reviews,HTTPError('502 Server Error: Bad Gateway for url: /api/books/[id]/reviews'),1916,2026-12-06T15:55:29Z,2026-12-06T16:01:25Z

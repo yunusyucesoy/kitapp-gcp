@@ -1,0 +1,99 @@
+[2026-12-06 15:35:01,884] kitapp-locust/INFO/locust.main: Starting Locust 2.48.0
+[2026-12-06 15:35:01,932] kitapp-locust/INFO/locust.runners: kitapp-locust_9eb1647b276049089fc03fdc6a80dce4 (index 0) reported as ready. 1 workers connected.
+[2026-12-06 15:35:01,933] kitapp-locust/INFO/locust.runners: kitapp-locust_ec6d4eaedaf14d50a62609cdc9949712 (index 1) reported as ready. 2 workers connected.
+[2026-12-06 15:35:01,935] kitapp-locust/INFO/locust.runners: kitapp-locust_aa1b8cded75f4bd0902cb0fc4c58eff6 (index 2) reported as ready. 3 workers connected.
+[2026-12-06 15:35:02,925] kitapp-locust/INFO/locust.runners: Shape test starting.
+[2026-12-06 15:35:02,925] kitapp-locust/INFO/locust.runners: Shape worker starting
+[2026-12-06 15:35:02,926] kitapp-locust/INFO/locust.runners: Shape test updating to 50 users at 10.00 spawn rate
+[2026-12-06 15:35:02,926] kitapp-locust/INFO/locust.runners: Sending spawn jobs of 50 users at 10.00 spawn rate to 3 ready workers
+[2026-12-06 15:35:06,954] kitapp-locust/INFO/locust.runners: All users spawned: {"Student": 50} (50 total users)
+[2026-12-06 15:40:03,661] kitapp-locust/INFO/locust.runners: Shape test updating to 100 users at 10.00 spawn rate
+[2026-12-06 15:40:03,661] kitapp-locust/INFO/locust.runners: Sending spawn jobs of 100 users at 10.00 spawn rate to 3 ready workers
+[2026-12-06 15:40:07,711] kitapp-locust/INFO/locust.runners: All users spawned: {"Student": 100} (100 total users)
+[2026-12-06 15:45:03,269] kitapp-locust/INFO/locust.runners: Shape test updating to 200 users at 10.00 spawn rate
+[2026-12-06 15:45:03,269] kitapp-locust/INFO/locust.runners: Sending spawn jobs of 200 users at 10.00 spawn rate to 3 ready workers
+[2026-12-06 15:45:12,379] kitapp-locust/INFO/locust.runners: All users spawned: {"Student": 200} (200 total users)
+[2026-12-06 15:50:03,300] kitapp-locust/INFO/locust.runners: Shape test updating to 300 users at 10.00 spawn rate
+[2026-12-06 15:50:03,301] kitapp-locust/INFO/locust.runners: Sending spawn jobs of 300 users at 10.00 spawn rate to 3 ready workers
+[2026-12-06 15:50:12,432] kitapp-locust/INFO/locust.runners: All users spawned: {"Student": 300} (300 total users)
+[2026-12-06 15:55:03,884] kitapp-locust/INFO/locust.runners: Shape test updating to 400 users at 10.00 spawn rate
+[2026-12-06 15:55:03,884] kitapp-locust/INFO/locust.runners: Sending spawn jobs of 400 users at 10.00 spawn rate to 3 ready workers
+[2026-12-06 15:55:13,024] kitapp-locust/INFO/locust.runners: All users spawned: {"Student": 400} (400 total users)
+[2026-12-06 16:00:03,854] kitapp-locust/INFO/locust.runners: Shape test updating to 20 users at 10.00 spawn rate
+[2026-12-06 16:00:03,854] kitapp-locust/INFO/locust.runners: Sending spawn jobs of 20 users at 10.00 spawn rate to 3 ready workers
+[2026-12-06 16:00:41,409] kitapp-locust/INFO/locust.runners: All users spawned: {"Student": 20} (20 total users)
+[2026-12-06 16:10:02,993] kitapp-locust/INFO/locust.runners: Shape test stopping
+[2026-12-06 16:10:02,993] kitapp-locust/INFO/locust.runners: Got quit message from master, shutting down...
+[2026-12-06 16:10:02,993] kitapp-locust/INFO/locust.runners: Got quit message from master, shutting down...
+[2026-12-06 16:10:02,995] kitapp-locust/INFO/locust.runners: Got quit message from master, shutting down...
+[2026-12-06 16:10:03,023] kitapp-locust/INFO/locust.main: Shutting down (exit code 0)
+[2026-12-06 16:10:03,023] kitapp-locust/INFO/locust.runners: Worker 'kitapp-locust_9eb1647b276049089fc03fdc6a80dce4' (index 0) quit. 0 workers ready.
+[2026-12-06 16:10:03,041] kitapp-locust/INFO/locust.main: Shutting down (exit code 0)
+[2026-12-06 16:10:03,042] kitapp-locust/INFO/locust.runners: Worker 'kitapp-locust_ec6d4eaedaf14d50a62609cdc9949712' (index 1) quit. 0 workers ready.
+[2026-12-06 16:10:03,042] kitapp-locust/INFO/locust.main: Shutting down (exit code 0)
+[2026-12-06 16:10:03,042] kitapp-locust/INFO/locust.runners: Worker 'kitapp-locust_aa1b8cded75f4bd0902cb0fc4c58eff6' (index 2) quit. 0 workers ready.
+[2026-12-06 16:10:03,042] kitapp-locust/INFO/locust.runners: The last worker quit, stopping test.
+[2026-12-06 16:10:03,495] kitapp-locust/INFO/locust.main: Shape test completed, shutting down
+[2026-12-06 16:10:04,507] kitapp-locust/INFO/locust.main: Shutting down (exit code 1)
+Type     Name                                                                          # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      /api/books/[id]                                                                10845 3647(33.63%) |   1149       2   28769     62 |    5.16        1.74
+GET      /api/books/[id]/reviews                                                         5413 1916(35.40%) |    874       2   24892     46 |    2.58        0.91
+GET      /api/books/for-user                                                             9834 3765(38.29%) |   1484       2   34302    130 |    4.68        1.79
+GET      /api/books/store                                                               12801 5201(40.63%) |   1296       3   42807     45 |    6.10        2.48
+GET      /api/cart                                                                       2981     0(0.00%) |     55      25    4601     41 |    1.42        0.00
+POST     /api/cart/add                                                                    173     0(0.00%) |     67      38     197     58 |    0.08        0.00
+POST     /api/cart/checkout                                                               173     0(0.00%) |    100      47     923     77 |    0.08        0.00
+GET      /api/profile/me                                                                  400     0(0.00%) |   4880      79   11363   4500 |    0.19        0.00
+GET      /api/profile/stats                                                              3061     0(0.00%) |    203      32   10530     59 |    1.46        0.00
+GET      /api/questions/by-test/[id]                                                    11242 4053(36.05%) |   1004       2   28686     50 |    5.35        1.93
+GET      /api/test-results/my-results                                                    6117 1860(30.41%) |   5210       2   42491    210 |    2.91        0.89
+GET      /api/test-results/my-stats                                                      6143 1741(28.34%) |   5035       2   47653     38 |    2.93        0.83
+POST     /api/test-results/submit                                                        7189 1096(15.25%) |   6354       3   49334    290 |    3.42        0.52
+GET      /api/tests/[id]                                                                11243 3915(34.82%) |   1125       3   31845     44 |    5.35        1.86
+GET      /api/tests/by-topic/[id]                                                        5709   154(2.70%) |   1351       3   27655    250 |    2.72        0.07
+GET      /api/topics/by-book/[id]                                                       10482 4773(45.54%) |   1131       2   28195     32 |    4.99        2.27
+POST     /api/users/login                                                                 401     0(0.00%) |   3630     210   10330   3400 |    0.19        0.00
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                                                                    104207 32121(30.82%) |   1963       2   49334     85 |   49.62       15.30
+
+Response time percentiles (approximated)
+Type     Name                                                                                  50%    66%    75%    80%    90%    95%    98%    99%  99.9% 99.99%   100% # reqs
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+GET      /api/books/[id]                                                                        62    310    590    800   3700   6600   9600  19000  26000  28000  28769  10845
+GET      /api/books/[id]/reviews                                                                46    250    490    690   2500   5600   9000   9700  23000  24892  24892   5413
+GET      /api/books/for-user                                                                   130    580    940   1300   4500   8100  15000  22000  28000  34000  34000   9834
+GET      /api/books/store                                                                       45    280    570    810   4000   8000  17000  21000  28000  33000  42807  12801
+GET      /api/cart                                                                              41     47     53     58     83    120    160    200    950   4600   4600   2981
+POST     /api/cart/add                                                                          58     65     71     76    100    170    180    190    197    197    197    173
+POST     /api/cart/checkout                                                                     77     88     95    100    180    200    260    740    920    920    920    173
+GET      /api/profile/me                                                                      4500   6100   7300   7700   9000   9800  10000  10000  11000  11000  11000    400
+GET      /api/profile/stats                                                                     59     77    100    130    240    440   1200   4900   9500  10530  10530   3061
+GET      /api/questions/by-test/[id]                                                            50    270    520    730   3000   6300   9000  15000  24000  27000  28686  11242
+GET      /api/test-results/my-results                                                          210   4500   9000  12000  19000  20000  25000  29000  35000  42000  42000   6117
+GET      /api/test-results/my-stats                                                             38   4100   9100  12000  18000  19000  25000  30000  37000  47653  47653   6143
+POST     /api/test-results/submit                                                              290   5100  14000  18000  20000  24000  30000  33000  39000  49000  49000   7189
+GET      /api/tests/[id]                                                                        44    260    540    760   3300   6500  11000  20000  26000  31000  31845  11243
+GET      /api/tests/by-topic/[id]                                                              250    580    850   1300   4500   6900  10000  18000  26000  27655  27655   5709
+GET      /api/topics/by-book/[id]                                                               32    210    480    710   3700   7300  10000  19000  25000  28000  28000  10482
+POST     /api/users/login                                                                     3400   4400   4900   5200   6100   6700   7200   8700  10000  10000  10000    401
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+         Aggregated                                                                             85    350    730   1200   6400  14000  20000  23000  33000  42000  49000 104207
+
+Error report
+# occurrences      Error                                                                                               
+------------------|---------------------------------------------------------------------------------------------------------------------------------------------
+5201               GET /api/books/store: HTTPError('502 Server Error: Bad Gateway for url: /api/books/store')          
+1096               POST /api/test-results/submit: 'submit failed: 502'                                                 
+1860               GET /api/test-results/my-results: HTTPError('502 Server Error: Bad Gateway for url: /api/test-results/my-results')
+1740               GET /api/test-results/my-stats: HTTPError('502 Server Error: Bad Gateway for url: /api/test-results/my-stats')
+1                  GET /api/test-results/my-stats: HTTPError('401 Client Error: Unauthorized for url: /api/test-results/my-stats')
+3647               GET /api/books/[id]: HTTPError('502 Server Error: Bad Gateway for url: /api/books/[id]')            
+3765               GET /api/books/for-user: HTTPError('502 Server Error: Bad Gateway for url: /api/books/for-user')    
+4773               GET /api/topics/by-book/[id]: HTTPError('502 Server Error: Bad Gateway for url: /api/topics/by-book/[id]')
+154                GET /api/tests/by-topic/[id]: HTTPError('502 Server Error: Bad Gateway for url: /api/tests/by-topic/[id]')
+1916               GET /api/books/[id]/reviews: HTTPError('502 Server Error: Bad Gateway for url: /api/books/[id]/reviews')
+4053               GET /api/questions/by-test/[id]: HTTPError('502 Server Error: Bad Gateway for url: /api/questions/by-test/[id]')
+3915               GET /api/tests/[id]: HTTPError('502 Server Error: Bad Gateway for url: /api/tests/[id]')            
+------------------|---------------------------------------------------------------------------------------------------------------------------------------------
+
