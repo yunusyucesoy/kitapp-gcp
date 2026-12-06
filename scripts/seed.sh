@@ -10,7 +10,8 @@
 #
 # Environment: STUDENTS (default 500), PYTHON (default python3),
 #              ADMIN_USERNAME (default kitapp_admin), ADMIN_PASSWORD (default:
-#              generated once and kept in .build/admin-password).
+#              generated once and kept in .build/admin-password),
+#              LB_STABLE_ROUNDS (default 30, gcp only: see wait_for_ingress).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -26,6 +27,39 @@ case "$TARGET" in
   gcp)   HOST="http://$(terraform -chdir=terraform output -raw ingress_ip)" ;;
   *)     echo "Usage: $0 local|gcp" >&2; exit 1 ;;
 esac
+
+# After the first deploy the Google load balancer takes 5-15 minutes to be
+# programmed on every front end: until then some requests are reset or get a
+# 502 while others already succeed. Seeding during that window fails halfway
+# (and a half-created book is skipped by the next run), so wait until every
+# service answers through the load balancer with its expected status code,
+# LB_STABLE_ROUNDS times in a row.
+wait_for_ingress() {
+  local rounds="${LB_STABLE_ROUNDS:-30}" ok=0 deadline=$((SECONDS + 1800)) got
+  echo "==> Waiting for the load balancer at ${HOST} to route every service"
+  while [ "$ok" -lt "$rounds" ]; do
+    if [ "$SECONDS" -ge "$deadline" ]; then
+      echo "    load balancer not stable after 30 minutes (last round: ${got})" >&2
+      exit 1
+    fi
+    # content: public catalogue; user: login without body; commerce, exam: no token
+    got="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "${HOST}/api/books/store" || true)"
+    got+=" $(curl -s -o /dev/null -w '%{http_code}' --max-time 10 -X POST -H 'Content-Type: application/json' -d '{}' "${HOST}/api/users/login" || true)"
+    got+=" $(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "${HOST}/api/cart" || true)"
+    got+=" $(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "${HOST}/api/test-results/my-stats" || true)"
+    if [ "$got" = "200 400 401 401" ]; then
+      ok=$((ok + 1))
+    else
+      [ "$ok" -gt 0 ] && echo "    not stable yet (${got}), counting again"
+      ok=0
+      sleep 10
+      continue
+    fi
+    sleep 2
+  done
+  echo "    stable"
+}
+[ "$TARGET" = gcp ] && wait_for_ingress
 
 # The username is used in SQL below: allow only what the API allows.
 if ! [[ "$ADMIN_USERNAME" =~ ^[a-zA-Z0-9_]{3,30}$ ]]; then

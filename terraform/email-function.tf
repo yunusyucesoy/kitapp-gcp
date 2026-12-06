@@ -36,6 +36,18 @@ resource "google_storage_bucket_object" "email_sender" {
 
 # ---- Function ----
 
+# IAM is eventually consistent: a role binding is returned as created before
+# every Google service enforces it. The function build runs as the build
+# service account and reads the source from Cloud Storage seconds after
+# terraform/iam.tf grants storage.objectViewer, so on a fresh project it can
+# fail with "Access to bucket gcf-v2-sources-... denied". Waiting here lets the
+# bindings propagate. Only the first apply waits; later applies reuse it.
+resource "time_sleep" "iam_propagation" {
+  create_duration = "120s"
+
+  depends_on = [google_project_iam_member.roles]
+}
+
 resource "google_cloudfunctions2_function" "email_sender" {
   name     = "email-sender"
   location = var.region
@@ -79,5 +91,5 @@ resource "google_cloudfunctions2_function" "email_sender" {
     service_account_email = google_service_account.sa["function"].email
   }
 
-  depends_on = [google_project_iam_member.roles]
+  depends_on = [time_sleep.iam_propagation]
 }
