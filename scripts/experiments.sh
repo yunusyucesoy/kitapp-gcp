@@ -46,7 +46,7 @@ case "${1:-}" in
     [ $# -gt 0 ] || { echo "No experiments given." >&2; exit 1; }
     [ -f locust/data/users.csv ] || { echo "locust/data/users.csv missing: run make seed." >&2; exit 1; }
     [ -f .build/k8s/kustomization.yaml ] || { echo "No overlay in .build/k8s: run make deploy." >&2; exit 1; }
-    if vm_ssh "pgrep -f vm-experiments.sh" >/dev/null 2>&1; then
+    if vm_ssh "pgrep -f '[v]m-experiments.sh'" >/dev/null 2>&1; then
       echo "Experiments are already running on $VM (make status)." >&2
       exit 1
     fi
@@ -93,7 +93,7 @@ print("\n---\n".join(d for d in docs if "kind: HorizontalPodAutoscaler" in d))' 
 
   status)
     vm_ssh "tail -n 15 ~/${REMOTE_DIR}/experiments.log; \
-      pgrep -f vm-experiments.sh >/dev/null && echo '--> running' || echo '--> not running'"
+      pgrep -f '[v]m-experiments.sh' >/dev/null && echo '--> running' || echo '--> not running'"
     ;;
 
   results)

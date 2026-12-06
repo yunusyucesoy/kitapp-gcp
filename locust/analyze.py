@@ -14,7 +14,9 @@ Single run:
 
 Comparison of runs (e.g. autoscaling vs fixed replicas):
   python analyze.py compare results/hpa results/fixed --labels "HPA" "Fixed (1 replica)" --out results/compare
-    -> p95 latency, throughput and error rate against the number of users
+    -> compare.png          p95 latency, throughput and error rate of all requests
+    -> compare-success.png  throughput of successful requests, error rate, and p95 only
+                            where it is meaningful (see compare())
 """
 
 import argparse
@@ -38,6 +40,11 @@ SERVICE_COLORS = {
 }
 SERVICES = list(SERVICE_COLORS)
 POD_MEMORY_LIMIT_MIB = 768  # resources.limits.memory of the backend pods (k8s/*-service.yaml)
+POD_CPU_REQUEST_M = 250     # resources.requests.cpu of the backend pods, the HPA's 100 %
+# Locust's percentiles mix successful and failed requests. When many requests
+# fail fast (e.g. 502 from the load balancer while a pod restarts) they pull the
+# percentiles down, so the "successful" comparison leaves p95 out above this.
+P95_MAX_ERROR_PCT = 1.0
 TEXT, TEXT_2, GRID = "#191919", "#666666", "#e6e6e6"
 
 plt.rcParams.update({
@@ -86,6 +93,7 @@ def load_run(run: Path) -> dict:
         hist[col] = pd.to_numeric(hist[col], errors="coerce")
     # Locust writes "N/A" for percentiles of a 0-request interval
     hist["error_pct"] = (hist["Failures/s"] / hist["Requests/s"].where(hist["Requests/s"] > 0) * 100).fillna(0)
+    hist["ok_rps"] = (hist["Requests/s"] - hist["Failures/s"]).clip(lower=0)
 
     data = {"run": run, "t0": t0, "history": hist}
 
@@ -121,6 +129,17 @@ def plateaus(hist: pd.DataFrame, min_seconds: float = 60, warmup: float = 0.25) 
     return segments
 
 
+def cpu_pct(p: pd.DataFrame) -> pd.Series:
+    """CPU of a service as % of its pods' CPU request, the HPA's metric.
+
+    Taken from the HPA when there is one; with fixed replicas (no HPA) it is
+    computed from the measured pod CPU in the same way."""
+    hpa = pd.to_numeric(p["hpa_cpu_utilization"], errors="coerce")
+    pods = pd.to_numeric(p["pods_measured"], errors="coerce").where(lambda n: n > 0)
+    measured = pd.to_numeric(p["cpu_millicores"], errors="coerce") / pods / POD_CPU_REQUEST_M * 100
+    return hpa.fillna(measured)
+
+
 def memory_per_pod(p: pd.DataFrame) -> pd.Series:
     """Average memory of one pod of a service (MiB)."""
     pods = pd.to_numeric(p["pods_measured"], errors="coerce").where(lambda n: n > 0)
@@ -140,6 +159,7 @@ def step_table(data: dict) -> pd.DataFrame:
             "users": users,
             "minutes": round(e - s, 1),
             "rps": round(h["Requests/s"].mean(), 1),
+            "ok_rps": round(h["ok_rps"].mean(), 1),
             "p50_ms": round(h["50%"].median(), 0),
             "p95_ms": round(h["95%"].median(), 0),
             "p99_ms": round(h["99%"].median(), 0),
@@ -151,8 +171,7 @@ def step_table(data: dict) -> pd.DataFrame:
                 p = pods[pods["deployment"] == svc]
                 if len(p):
                     row[f"{short(svc)}_replicas"] = round(p["replicas"].mean(), 1)
-                    row[f"{short(svc)}_cpu_pct"] = round(pd.to_numeric(p["hpa_cpu_utilization"],
-                                                                       errors="coerce").mean(), 0)
+                    row[f"{short(svc)}_cpu_pct"] = round(cpu_pct(p).mean(), 0)
                     row[f"{short(svc)}_mem_mib_per_pod"] = round(memory_per_pod(p).mean(), 0)
         nodes = window(data["nodes"], s, e)
         if nodes is not None and len(nodes):
@@ -186,8 +205,10 @@ def timeline(data: dict, out: Path) -> None:
             ax.step(hist["minute"], hist["User Count"], where="post", color=SERIES[0])
             ax.set_title("Simulated users")
         elif panel == "rps":
-            ax.plot(hist["minute"], hist["Requests/s"], color=SERIES[0])
+            ax.plot(hist["minute"], hist["Requests/s"], color=SERIES[0], label="all")
+            ax.plot(hist["minute"], hist["ok_rps"], color=SERIES[2], label="successful")
             ax.set_title("Throughput (requests/s)")
+            legend_top(ax, 2)
         elif panel == "latency":
             for col, name, color in (("50%", "median", SERIES[0]), ("95%", "95th percentile", SERIES[1])):
                 ax.plot(hist["minute"], hist[col], color=color, label=name)
@@ -211,15 +232,14 @@ def timeline(data: dict, out: Path) -> None:
             for svc in SERVICES:
                 p = pods[pods["deployment"] == svc]
                 if len(p):
-                    y = pd.to_numeric(p["hpa_cpu_utilization"], errors="coerce")
-                    ax.plot(p["minute"], y, color=SERVICE_COLORS[svc], label=short(svc))
+                    ax.plot(p["minute"], cpu_pct(p), color=SERVICE_COLORS[svc], label=short(svc))
             target = pd.to_numeric(pods["hpa_target"], errors="coerce").dropna()
             if len(target):
                 ax.axhline(target.iloc[0], color=TEXT_2, linestyle="--", linewidth=1)
                 ax.annotate(f"HPA target {target.iloc[0]:.0f}%", (1, target.iloc[0]), xytext=(0, 3),
                             xycoords=("axes fraction", "data"), textcoords="offset points",
                             ha="right", fontsize=8, color=TEXT_2)
-            ax.set_title("CPU per service (% of pod CPU request)")
+            ax.set_title("CPU per pod (% of CPU request)")
             legend_top(ax, 4)
             ax.set_ylim(bottom=0)
         elif panel == "memory":
@@ -252,7 +272,7 @@ def timeline(data: dict, out: Path) -> None:
                 ax.plot(vm["minute"], vm["memory_percent"], color=SERIES[1], label="memory")
                 legend_top(ax, 2)
             ax.set_title("Database VM usage (%)")
-            ax.set_ylim(0, 100)
+            ax.set_ylim(0, max(100, vm["cpu_percent"].max() * 1.1))  # shared-core VMs burst above 100 %
 
     axes[-1].set_xlabel("minutes since start of test")
     fig.tight_layout()
@@ -295,25 +315,51 @@ def compare(runs: list[dict], labels: list[str], out: Path) -> pd.DataFrame:
         raise SystemExit("nothing to compare")
     table = pd.concat(tables, ignore_index=True)
 
-    fig, axes = plt.subplots(1, 3, figsize=(11, 3.4))
-    for (label, t), color in zip(table.groupby("run", sort=False), SERIES):
-        t = t.groupby("users", as_index=False).mean(numeric_only=True)  # step runs revisit levels
-        for ax, col in zip(axes, ("p95_ms", "rps", "error_pct")):
-            ax.plot(t["users"], t[col], marker="o", markersize=5, color=color, label=label)
     levels = sorted(table["users"].unique())
-    for ax, title in zip(axes, ("95th percentile response time (ms)", "Throughput (requests/s)",
-                                "Error rate (%)")):
-        ax.set_title(title)
+    # Step runs revisit levels (e.g. the cool-down): one point per level.
+    per_run = [(label, t.groupby("users", as_index=False).mean(numeric_only=True))
+               for label, t in table.groupby("run", sort=False)]
+
+    # All requests: what Locust measured, failed requests included.
+    panels = (("p95_ms", "95th percentile response time (ms)"),
+              ("rps", "Throughput (requests/s)"),
+              ("error_pct", "Error rate (%)"))
+    _compare_chart(per_run, levels, panels, table["error_pct"].max(), out / "compare.png",
+                   "All requests (failed ones included)")
+
+    # Successful requests: the throughput users actually got. p95 is left out
+    # where too many requests failed, because fast failures distort it.
+    masked = []
+    for label, t in per_run:
+        t = t.copy()
+        t["p95_ok_ms"] = t["p95_ms"].where(t["error_pct"] <= P95_MAX_ERROR_PCT)
+        masked.append((label, t))
+    panels = (("p95_ok_ms", f"95th percentile response time (ms),\nonly levels with \u2264{P95_MAX_ERROR_PCT:g} % errors"),
+              ("ok_rps", "Successful requests/s"),
+              ("error_pct", "Error rate (%)"))
+    _compare_chart(masked, levels, panels, table["error_pct"].max(), out / "compare-success.png",
+                   "Successful requests")
+    return table
+
+
+def _compare_chart(per_run, levels, panels, max_error, path: Path, title: str) -> None:
+    fig, axes = plt.subplots(1, len(panels), figsize=(11, 3.6))
+    for (label, t), color in zip(per_run, SERIES):
+        for ax, (col, _) in zip(axes, panels):
+            ax.plot(t["users"], t[col], marker="o", markersize=5, color=color, label=label)
+    for ax, (col, name) in zip(axes, panels):
+        ax.set_title(name)
         ax.set_xlabel("simulated users")
         ax.set_xticks(levels)
         ax.set_ylim(bottom=0)
-    axes[2].set_ylim(0, max(1.0, table["error_pct"].max() * 1.2))
+        if col == "error_pct":
+            ax.set_ylim(0, max(1.0, max_error * 1.2))
     handles, names = axes[0].get_legend_handles_labels()
     fig.legend(handles, names, loc="upper right", ncols=len(names), bbox_to_anchor=(1, 1.06))
+    fig.suptitle(title, x=0.01, y=1.04, ha="left", fontsize=11, fontweight="bold")
     fig.tight_layout()
-    fig.savefig(out / "compare.png", bbox_inches="tight")
+    fig.savefig(path, bbox_inches="tight")
     plt.close(fig)
-    return table
 
 
 # ---------------------------------------------------------------- main
@@ -361,7 +407,7 @@ def main() -> None:
         table = compare([load_run(Path(d)) for d in args.run_dirs], labels, out)
         write_table(table, out / "compare")
         print(table.to_string(index=False))
-        print(f"\nChart in {out}/compare.png")
+        print(f"\nCharts in {out}/compare.png and {out}/compare-success.png")
 
 
 if __name__ == "__main__":
