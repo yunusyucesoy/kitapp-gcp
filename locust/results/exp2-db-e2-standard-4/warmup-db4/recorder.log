@@ -1,0 +1,18 @@
+Recording every 15s to results/warmup-db4/pods.csv and nodes.csv
+2026-12-06T16:29:00+00:00 nodes=3 pending=0 admin-panel=1 commerce=1 content=1 exam=1 user=1
+2026-12-06T16:29:16+00:00 nodes=3 pending=0 admin-panel=1 commerce=1 content=1 exam=1 user=1
+2026-12-06T16:29:31+00:00 nodes=3 pending=0 admin-panel=1 commerce=1 content=1 exam=2 user=1
+2026-12-06T16:29:46+00:00 nodes=3 pending=0 admin-panel=1 commerce=1 content=3 exam=3 user=3
+2026-12-06T16:30:01+00:00 nodes=3 pending=0 admin-panel=1 commerce=1 content=5 exam=3 user=3
+2026-12-06T16:30:16+00:00 nodes=3 pending=0 admin-panel=1 commerce=1 content=5 exam=3 user=3
+2026-12-06T16:30:32+00:00 nodes=3 pending=0 admin-panel=1 commerce=1 content=5 exam=3 user=3
+2026-12-06T16:30:47+00:00 nodes=3 pending=0 admin-panel=1 commerce=1 content=5 exam=3 user=3
+2026-12-06T16:31:02+00:00 nodes=3 pending=0 admin-panel=1 commerce=1 content=5 exam=3 user=3
+2026-12-06T16:31:18+00:00 nodes=3 pending=0 admin-panel=1 commerce=1 content=5 exam=3 user=3
+2026-12-06T16:31:33+00:00 nodes=3 pending=0 admin-panel=1 commerce=1 content=5 exam=3 user=3
+2026-12-06T16:31:48+00:00 nodes=3 pending=0 admin-panel=1 commerce=1 content=5 exam=3 user=3
+2026-12-06T16:32:03+00:00 nodes=3 pending=0 admin-panel=1 commerce=1 content=5 exam=3 user=3
+2026-12-06T16:32:19+00:00 nodes=3 pending=0 admin-panel=1 commerce=1 content=5 exam=5 user=3
+2026-12-06T16:32:34+00:00 nodes=3 pending=0 admin-panel=1 commerce=1 content=5 exam=5 user=3
+2026-12-06T16:32:49+00:00 nodes=3 pending=0 admin-panel=1 commerce=1 content=5 exam=5 user=3
+Recorder stopped

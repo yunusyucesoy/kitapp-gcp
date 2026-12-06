@@ -1,0 +1,25 @@
+experiment: hpa-step-db4
+date:       2026-12-06T16:34:06Z
+host:       http://34.111.112.205
+load from:  load-generator VM (3 processes)
+image tag:  84c1ef3-20261206171201
+scaling:    hpa
+locust:     -f locustfile.py,shapes.py 
+
+NAME               REFERENCE                     TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+commerce-service   Deployment/commerce-service   cpu: 2%/60%   1         5         1          23m
+content-service    Deployment/content-service    cpu: 7%/60%   1         5         5          23m
+exam-service       Deployment/exam-service       cpu: 2%/60%   1         5         5          23m
+user-service       Deployment/user-service       cpu: 1%/60%   1         5         3          23m
+
+NAME               READY   UP-TO-DATE   AVAILABLE   AGE
+admin-panel        1/1     1            1           138m
+commerce-service   1/1     1            1           136m
+content-service    1/1     1            1           136m
+exam-service       1/1     1            1           136m
+user-service       1/1     1            1           138m
+
+NAME                                     STATUS   ROLES    AGE    VERSION
+gke-kitapp-gke-main-pool-6d3261c0-g12f   Ready    <none>   144m   v1.36.4-gke.2377003
+gke-kitapp-gke-main-pool-6d3261c0-ps45   Ready    <none>   144m   v1.36.4-gke.2377003
+gke-kitapp-gke-main-pool-6d3261c0-s09w   Ready    <none>   144m   v1.36.4-gke.2377003

@@ -1,0 +1,22 @@
+experiment: fixed1-step-db4
+date:       2026-12-06T17:11:13Z
+host:       http://34.111.112.205
+load from:  load-generator VM (3 processes)
+image tag:  84c1ef3-20261206171201
+scaling:    fixed-1
+locust:     -f locustfile.py,shapes.py 
+
+(no HPA: fixed replicas)
+
+NAME               READY   UP-TO-DATE   AVAILABLE   AGE
+admin-panel        1/1     1            1           175m
+commerce-service   1/1     1            1           173m
+content-service    1/1     1            1           173m
+exam-service       1/1     1            1           173m
+user-service       1/1     1            1           175m
+
+NAME                                     STATUS   ROLES    AGE    VERSION
+gke-kitapp-gke-main-pool-6d3261c0-g12f   Ready    <none>   3h1m   v1.36.4-gke.2377003
+gke-kitapp-gke-main-pool-6d3261c0-ps45   Ready    <none>   3h1m   v1.36.4-gke.2377003
+gke-kitapp-gke-main-pool-6d3261c0-s09w   Ready    <none>   3h1m   v1.36.4-gke.2377003
+gke-kitapp-gke-main-pool-6d3261c0-v952   Ready    <none>   31m    v1.36.4-gke.2377003

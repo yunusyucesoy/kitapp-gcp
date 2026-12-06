@@ -1,0 +1,2 @@
+users,minutes,rps,ok_rps,p50_ms,p95_ms,p99_ms,error_pct,user_replicas,user_cpu_pct,user_mem_mib_per_pod,content_replicas,content_cpu_pct,content_mem_mib_per_pod,exam_replicas,exam_cpu_pct,exam_mem_mib_per_pod,commerce_replicas,commerce_cpu_pct,commerce_mem_mib_per_pod,nodes,node_cpu_pct,node_mem_pct,db_vm_cpu_pct,db_vm_mem_pct
+50,2.1,25.2,25.2,700.0,1500.0,2100.0,0.0,3.0,9.0,330.0,5.0,267.0,266.0,3.0,128.0,368.0,1.0,14.0,522.0,3,95.9,54.0,16.9,4.8

@@ -1,0 +1,25 @@
+experiment: warmup-db4
+date:       2026-12-06T16:29:00Z
+host:       http://34.111.112.205
+load from:  load-generator VM (3 processes)
+image tag:  84c1ef3-20261206171201
+scaling:    keep
+locust:     -f locustfile.py -u 50 -r 5 -t 3m
+
+NAME               REFERENCE                     TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+commerce-service   Deployment/commerce-service   cpu: 2%/60%   1         5         1          17m
+content-service    Deployment/content-service    cpu: 2%/60%   1         5         1          17m
+exam-service       Deployment/exam-service       cpu: 2%/60%   1         5         1          17m
+user-service       Deployment/user-service       cpu: 2%/60%   1         5         1          17m
+
+NAME               READY   UP-TO-DATE   AVAILABLE   AGE
+admin-panel        1/1     1            1           133m
+commerce-service   1/1     1            1           131m
+content-service    1/1     1            1           131m
+exam-service       1/1     1            1           131m
+user-service       1/1     1            1           133m
+
+NAME                                     STATUS   ROLES    AGE    VERSION
+gke-kitapp-gke-main-pool-6d3261c0-g12f   Ready    <none>   139m   v1.36.4-gke.2377003
+gke-kitapp-gke-main-pool-6d3261c0-ps45   Ready    <none>   139m   v1.36.4-gke.2377003
+gke-kitapp-gke-main-pool-6d3261c0-s09w   Ready    <none>   139m   v1.36.4-gke.2377003

@@ -1,0 +1,2 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,/api/tests/[id],HTTPError('502 Server Error: Bad Gateway for url: /api/tests/[id]'),1,2026-12-06T16:29:41Z,2026-12-06T16:29:41Z

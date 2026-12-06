@@ -1,0 +1,2 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,/api/profile/stats,HTTPError('502 Server Error: Bad Gateway for url: /api/profile/stats'),1,2026-12-06T16:51:12Z,2026-12-06T16:51:12Z

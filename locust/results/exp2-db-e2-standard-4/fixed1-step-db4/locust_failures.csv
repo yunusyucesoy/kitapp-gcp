@@ -1,0 +1,10 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,/api/tests/[id],HTTPError('502 Server Error: Bad Gateway for url: /api/tests/[id]'),5245,2026-12-06T17:31:57Z,2026-12-06T17:37:05Z
+GET,/api/books/for-user,HTTPError('502 Server Error: Bad Gateway for url: /api/books/for-user'),4453,2026-12-06T17:31:57Z,2026-12-06T17:37:11Z
+GET,/api/books/[id],HTTPError('502 Server Error: Bad Gateway for url: /api/books/[id]'),5286,2026-12-06T17:31:57Z,2026-12-06T17:37:08Z
+GET,/api/books/store,HTTPError('502 Server Error: Bad Gateway for url: /api/books/store'),6274,2026-12-06T17:31:57Z,2026-12-06T17:37:11Z
+GET,/api/topics/by-book/[id],HTTPError('502 Server Error: Bad Gateway for url: /api/topics/by-book/[id]'),5325,2026-12-06T17:31:57Z,2026-12-06T17:37:08Z
+GET,/api/questions/by-test/[id],HTTPError('502 Server Error: Bad Gateway for url: /api/questions/by-test/[id]'),5446,2026-12-06T17:31:57Z,2026-12-06T17:37:05Z
+GET,/api/tests/by-topic/[id],HTTPError('502 Server Error: Bad Gateway for url: /api/tests/by-topic/[id]'),115,2026-12-06T17:31:57Z,2026-12-06T17:35:54Z
+GET,/api/books/for-user,"ConnectionResetError(104, 'Connection reset by peer')",1,2026-12-06T17:32:13Z,2026-12-06T17:32:13Z
+GET,/api/books/[id]/reviews,HTTPError('502 Server Error: Bad Gateway for url: /api/books/[id]/reviews'),2717,2026-12-06T17:31:57Z,2026-12-06T17:37:08Z

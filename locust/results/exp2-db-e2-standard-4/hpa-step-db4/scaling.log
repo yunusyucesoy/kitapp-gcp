@@ -1,0 +1,12 @@
+horizontalpodautoscaler.autoscaling/commerce-service unchanged
+horizontalpodautoscaler.autoscaling/content-service unchanged
+horizontalpodautoscaler.autoscaling/exam-service unchanged
+horizontalpodautoscaler.autoscaling/user-service unchanged
+deployment.apps/user-service scaled
+deployment.apps/content-service scaled
+deployment.apps/exam-service scaled
+deployment.apps/commerce-service scaled
+deployment "user-service" successfully rolled out
+deployment "content-service" successfully rolled out
+deployment "exam-service" successfully rolled out
+deployment "commerce-service" successfully rolled out
