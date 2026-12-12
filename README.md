@@ -9,6 +9,8 @@ needed to run it as multiple replicas, and the deployment are the work of this p
 
 ## Architecture
 
+![Cloud architecture](docs/architecture.svg)
+
 The backend is split into four Spring Boot microservices that share a common module
 and a PostgreSQL database.
 
@@ -67,7 +69,8 @@ so clients use one host and the API paths are unchanged:
 | `k8s/` | Kubernetes manifests (Kustomize base): Deployments, Services, HPAs, Ingress, BackendConfigs |
 | `cloudbuild.yaml` | Builds all images on Cloud Build |
 | `scripts/` | `build-push.sh`, `deploy.sh`, `seed.sh`, `experiments.sh`, `pause.sh`, `resume.sh`, `db-sql.sh` |
-| `locust/` | Seed script, Locust scenario, step load profile, experiment runner for the VM, metrics recorder, analysis |
+| `locust/` | Seed script, Locust scenario, step load profile, experiment runner for the VM, metrics recorder, analysis, raw results (`locust/results/`) |
+| `docs/` | Architecture diagram and the charts of the report |
 
 ## Deploying on GCP
 
@@ -164,6 +167,14 @@ make experiment NAME=u200 ARGS="-u 200 -r 10 -t 10m"
 make experiment NAME=fixed2-step SCALING=fixed-2
 ```
 
+Experiment 2 uses a bigger database VM. Set `db_machine_type = "e2-standard-4"` in
+`terraform/terraform.tfvars`, run `make loadgen-up` (it also resizes the database VM: the VM restarts,
+the data is kept), and repeat the runs:
+
+```bash
+scripts/experiments.sh start "warmup-db4 keep -u 50 -r 5 -t 3m" "hpa-step-db4 hpa" "fixed1-step-db4 fixed-1"
+```
+
 | Output (`locust/results/<name>/`) | Source |
 |---|---|
 | `locust_stats*.csv`, `locust_failures.csv` | Locust: requests/s, response-time percentiles, errors |
@@ -174,6 +185,26 @@ make experiment NAME=fixed2-step SCALING=fixed-2
 | `charts/timeline.png` | users, throughput, latency, errors, replicas, CPU, nodes and VM CPU on one time axis |
 | `charts/endpoints.png` | median and 95th percentile response time per endpoint |
 | `steps.csv`, `steps.md` | one row per load level (the first quarter of each level is excluded as warm-up) |
+
+### Results
+
+![HPA and one fixed replica](docs/charts/comparison.png)
+
+At 400 users:
+
+| Database VM | Scaling | Successful req/s | Error rate | Database VM CPU |
+|---|---|---|---|---|
+| e2-medium | HPA (1-5 pods) | 56 | 0.17 % | 100 % |
+| e2-medium | 1 fixed replica | 22 | 80 % | 48 % |
+| e2-standard-4 | HPA (1-5 pods) | 108 | 0 % | 100 % |
+| e2-standard-4 | 1 fixed replica | 38 | 76 % | 60 % |
+
+- One fixed replica reaches its CPU limit, fails the liveness probe and is restarted; the load
+  balancer returns 502 errors until it is back.
+- With the HPA the system stays available, but the shared database becomes the bottleneck.
+
+The raw data is in [`locust/results/`](locust/results/README.md). `python locust/report_charts.py`
+draws the charts again.
 
 ## Changes made for the cloud deployment
 

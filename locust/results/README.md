@@ -8,6 +8,7 @@ what `make results` downloads from the load-generator VM (see `scripts/experimen
 | `locust_stats_history.csv`, `locust_stats.csv`, `locust_failures.csv`, `locust.log` | Locust output |
 | `pods.csv`, `nodes.csv` | replicas, CPU, memory per service and GKE nodes every 15 s |
 | `vm.csv` | database VM CPU and memory (Cloud Monitoring) |
+| `restarts.csv` | fixed-replica runs: pods restarted by the liveness probe (Kubernetes events from Cloud Logging) |
 | `config.txt`, `start`, `end`, `scaling.log` | what was tested and when |
 | `charts/timeline.png`, `charts/endpoints.png`, `steps.csv`, `steps.md` | produced by `locust/analyze.py run` |
 

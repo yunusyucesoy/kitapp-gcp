@@ -1,0 +1,4 @@
+timestamp,pod,reason,message
+2026-12-06T17:31:45Z,content-service-6fb4d88bb8-pb5wd,Killing,"Container app failed liveness probe, will be restarted"
+2026-12-06T17:33:35Z,content-service-6fb4d88bb8-pb5wd,Killing,"Container app failed liveness probe, will be restarted"
+2026-12-06T17:35:35Z,content-service-6fb4d88bb8-pb5wd,Killing,"Container app failed liveness probe, will be restarted"

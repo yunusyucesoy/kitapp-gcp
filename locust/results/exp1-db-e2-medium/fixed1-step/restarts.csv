@@ -1,0 +1,7 @@
+timestamp,pod,reason,message
+2026-12-06T15:51:09Z,exam-service-7dcf5fb9d4-hl8g6,Killing,"Container app failed liveness probe, will be restarted"
+2026-12-06T15:54:09Z,exam-service-7dcf5fb9d4-hl8g6,Killing,"Container app failed liveness probe, will be restarted"
+2026-12-06T15:55:18Z,content-service-6fb4d88bb8-cpv2r,Killing,"Container app failed liveness probe, will be restarted"
+2026-12-06T15:56:49Z,exam-service-7dcf5fb9d4-hl8g6,Killing,"Container app failed liveness probe, will be restarted"
+2026-12-06T15:57:18Z,content-service-6fb4d88bb8-cpv2r,Killing,"Container app failed liveness probe, will be restarted"
+2026-12-06T15:59:38Z,content-service-6fb4d88bb8-cpv2r,Killing,"Container app failed liveness probe, will be restarted"

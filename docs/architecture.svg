@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 510" role="img" aria-label="Cloud architecture of Kitapp on GCP">
+    <rect width="900" height="510" fill="#fff"/>
+    <defs>
+      <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#5b6475"/>
+      </marker>
+    </defs>
+    <style>
+      .b  { stroke:#8a94a6; stroke-width:1.2; }
+      .t  { font:600 12.5px -apple-system,Segoe UI,Roboto,sans-serif; fill:#1d2330; text-anchor:middle; }
+      .s  { font:11px -apple-system,Segoe UI,Roboto,sans-serif; fill:#5b6475; text-anchor:middle; }
+      .lbl{ font:600 12px -apple-system,Segoe UI,Roboto,sans-serif; }
+      .l  { stroke:#5b6475; stroke-width:1.3; fill:none; marker-end:url(#a); }
+      .d  { stroke-dasharray:5 4; }
+    </style>
+
+    <!-- clients -->
+    <rect class="b" x="20" y="88" width="150" height="56" rx="8" fill="#f1f3f4"/>
+    <text class="t" x="95" y="112">Mobile app / Browser</text>
+    <text class="s" x="95" y="129">students, administrators</text>
+    <rect class="b" x="20" y="200" width="150" height="56" rx="8" fill="#f1f3f4"/>
+    <text class="t" x="95" y="224">Locust VM</text>
+    <text class="s" x="95" y="241">e2-standard-4, tests only</text>
+
+    <!-- load balancer -->
+    <rect class="b" x="205" y="140" width="150" height="64" rx="8" fill="#e8f0fe"/>
+    <text class="t" x="280" y="165">Cloud Load Balancer</text>
+    <text class="s" x="280" y="182">GKE Ingress</text>
+    <text class="s" x="280" y="196">path-based routing</text>
+
+    <!-- VPC -->
+    <rect x="385" y="12" width="310" height="490" rx="12" fill="none" stroke="#9aa5b8" stroke-dasharray="3 4"/>
+    <text class="lbl" x="397" y="30" fill="#5b6475">VPC · us-central1</text>
+
+    <!-- GKE -->
+    <rect x="400" y="40" width="280" height="335" rx="10" fill="#f6f9ff" stroke="#1a73e8" stroke-width="1.5"/>
+    <text class="lbl" x="540" y="60" text-anchor="middle" fill="#1a73e8">GKE cluster (3–4 × e2-standard-2 nodes)</text>
+    <rect class="b" x="415" y="70" width="250" height="48" rx="7" fill="#fff"/>
+    <text class="t" x="540" y="90">user-service</text>
+    <text class="s" x="540" y="106">Deployment + HPA · auth (JWT), profiles</text>
+    <rect class="b" x="415" y="130" width="250" height="48" rx="7" fill="#fff"/>
+    <text class="t" x="540" y="150">content-service</text>
+    <text class="s" x="540" y="166">Deployment + HPA · books, tests, questions</text>
+    <rect class="b" x="415" y="190" width="250" height="48" rx="7" fill="#fff"/>
+    <text class="t" x="540" y="210">exam-service</text>
+    <text class="s" x="540" y="226">Deployment + HPA · results, statistics, notes</text>
+    <rect class="b" x="415" y="250" width="250" height="48" rx="7" fill="#fff"/>
+    <text class="t" x="540" y="270">commerce-service</text>
+    <text class="s" x="540" y="286">Deployment + HPA · cart, purchases</text>
+    <rect class="b" x="415" y="310" width="250" height="48" rx="7" fill="#fff"/>
+    <text class="t" x="540" y="330">admin-panel</text>
+    <text class="s" x="540" y="346">Deployment · React + Nginx</text>
+
+    <!-- VM -->
+    <rect class="b" x="400" y="420" width="280" height="66" rx="8" fill="#e6f4ea"/>
+    <text class="t" x="540" y="445">Database VM (Compute Engine)</text>
+    <text class="s" x="540" y="462">PostgreSQL 16 · Redis</text>
+    <text class="s" x="540" y="477">private IP only</text>
+
+    <!-- managed services -->
+    <rect class="b" x="720" y="62" width="165" height="48" rx="8" fill="#fef7e0"/>
+    <text class="t" x="802" y="82">Pub/Sub</text>
+    <text class="s" x="802" y="98">topic: email-jobs</text>
+    <rect class="b" x="720" y="132" width="165" height="48" rx="8" fill="#fef7e0"/>
+    <text class="t" x="802" y="152">Cloud Function</text>
+    <text class="s" x="802" y="168">email-sender (Python)</text>
+    <rect class="b" x="720" y="202" width="165" height="48" rx="8" fill="#e8f0fe"/>
+    <text class="t" x="802" y="222">Cloud Storage</text>
+    <text class="s" x="802" y="238">covers, question images</text>
+    <rect class="b" x="720" y="292" width="165" height="48" rx="8" fill="#f1f3f4"/>
+    <text class="t" x="802" y="312">Artifact Registry</text>
+    <text class="s" x="802" y="328">images from Cloud Build</text>
+    <rect class="b" x="720" y="420" width="165" height="48" rx="8" fill="#f1f3f4"/>
+    <text class="t" x="802" y="440">Cloud Monitoring</text>
+    <text class="s" x="802" y="456">VM CPU and memory</text>
+
+    <!-- arrows -->
+    <path class="l" d="M170,116 L203,160"/>
+    <path class="l" d="M170,228 L203,186"/>
+    <path class="l" d="M355,166 L413,94"/>
+    <path class="l" d="M355,170 L413,154"/>
+    <path class="l" d="M355,174 L413,214"/>
+    <path class="l" d="M355,178 L413,274"/>
+    <path class="l" d="M355,182 L413,334"/>
+    <path class="l" d="M540,375 L540,418"/>
+    <text class="s" x="548" y="401" style="text-anchor:start">SQL · Redis</text>
+    <path class="l" d="M665,94 L718,86"/>
+    <path class="l" d="M802,110 L802,130"/>
+    <path class="l" d="M665,154 L718,222"/>
+    <path class="l d" d="M718,316 L682,330"/>
+    <path class="l d" d="M718,444 L682,450"/>
+  </svg>
