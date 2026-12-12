@@ -50,7 +50,7 @@ def comparison(runs):
 
 
 def hpa_timeline(data):
-    hist, pods, nodes, vm = data["history"], data["pods"], data["nodes"], data["vm"]
+    hist, pods, vm = data["history"], data["pods"], data["vm"]
     fig, axes = plt.subplots(4, 1, sharex=True, figsize=(8, 6.6))
     axes[0].step(hist["minute"], hist["User Count"], where="post", color=an.TEXT_2, label="users")
     axes[0].plot(hist["minute"], hist["ok_rps"], color=SERIES[2], label="successful requests/s")
@@ -62,9 +62,11 @@ def hpa_timeline(data):
     axes[1].set_title("Ready pods per service")
     axes[1].set_ylim(0, 5.5)
     an.legend_top(axes[1], 4)
-    axes[2].step(nodes["minute"], nodes["nodes"], where="post", color=SERIES[6])
-    axes[2].set_title("GKE nodes")
-    axes[2].set_ylim(0, 5)
+    for col, label, color in (("50%", "median", HPA), ("95%", "p95", FIXED)):
+        axes[2].plot(hist["minute"], hist[col] / 1000, color=color, label=label)
+    axes[2].set_title("Response time (s)")
+    axes[2].set_ylim(bottom=0)
+    an.legend_top(axes[2], 2)
     axes[3].plot(vm["minute"], vm["cpu_percent"], color=HPA)
     axes[3].set_title("Database VM CPU (%)")
     axes[3].set_ylim(0, 110)
